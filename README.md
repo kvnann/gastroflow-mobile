@@ -1,0 +1,76 @@
+# gastroflow-mobile
+
+Expo (SDK 58) app for iOS and Android. It is the worker app of Gastroflow, a multi-tenant
+SaaS for restaurants in Germany, and will also host a kiosk mode.
+
+## Prerequisites
+
+- Node 24 and pnpm
+- Xcode (iOS simulator) and Android Studio (Android emulator, SDK, `adb`)
+- Maestro for the UI flows, which needs Java 17. Android Studio's bundled JBR works as
+  `JAVA_HOME`.
+- The local stack from `gastroflow-infra` running on the host
+- Access to the private `@kvnann` packages on GitHub Packages. Put a token with
+  `read:packages` in your user-level `~/.npmrc`
+  (`//npm.pkg.github.com/:_authToken=<token>`); never commit it. pnpm ignores
+  credentials in a project `.npmrc`.
+
+## Setup
+
+```bash
+pnpm install
+cp .env.example .env
+```
+
+pnpm's default isolated `node_modules` layout works with Metro and autolinking on SDK 58,
+so no `nodeLinker: hoisted` is configured.
+
+## Configuration
+
+`app.config.ts` reads these variables when the app is built or started:
+
+| Variable              | Meaning                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | Base URL of the Gastroflow API                                                        |
+| `APP_VARIANT`         | `development` (default), `preview` or `production`; non-production names get a suffix |
+| `APP_BUNDLE_ID`       | iOS bundle identifier and Android package; required for `preview` and `production`    |
+
+`development` falls back to `dev.gastroflow.local`. The values reach the app through
+`expo-constants` `extra` and are validated with Zod in `src/config.ts`; a missing or
+malformed API URL fails at startup.
+
+## Running against the local stack
+
+The local stack binds the API to the host loopback only.
+
+| Target                 | `EXPO_PUBLIC_API_URL`                                         |
+| ---------------------- | ------------------------------------------------------------- |
+| iOS simulator          | `http://localhost:3000`                                       |
+| Android emulator       | `http://10.0.2.2:3000`                                        |
+| Android phone over USB | `http://localhost:3000` after `adb reverse tcp:3000 tcp:3000` |
+| Physical iPhone        | not supported against the local stack                         |
+
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm ios
+EXPO_PUBLIC_API_URL=http://10.0.2.2:3000 pnpm android
+```
+
+## Checks
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm expo-doctor
+```
+
+Vitest covers plain TypeScript modules that do not import `react-native`. Screens are
+covered by Maestro flows.
+
+## EAS builds
+
+`eas.json` defines three profiles, each setting `APP_VARIANT`:
+
+- `development`: development client, internal distribution
+- `preview`: internal distribution
+- `production`: store distribution
+
+Set `EXPO_PUBLIC_API_URL` and `APP_BUNDLE_ID` per profile as EAS environment variables.
+Signing credentials live only in EAS; nothing secret belongs in this repository.

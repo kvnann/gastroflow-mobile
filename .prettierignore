@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+.superpowers/
+dist/
+src/routeTree.gen.ts
+.expo/
+ios/
+android/

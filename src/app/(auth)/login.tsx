@@ -1,8 +1,8 @@
 import { ApiError, endpoints, loginRequestSchema } from '@kvnann/gastroflow-contracts';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text, type TextInputInstance } from 'react-native';
 import { z } from 'zod';
 import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
@@ -18,7 +18,8 @@ const totpSchema = z.object({ totpCode: loginRequestSchema.shape.totpCode.unwrap
 
 export default function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);
-  const { signIn } = useSession();
+  const { state, signIn, dismissExpiredNotice } = useSession();
+  const passwordRef = useRef<TextInputInstance>(null);
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,7 +29,16 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const expired = state.status === 'anonymous' && state.expired === true;
+
+  useEffect(() => {
+    // The form is swapped in place, so a screen reader would otherwise stay on the vanished fields.
+    if (needsCode) AccessibilityInfo.announceForAccessibility(t('auth:totp.prompt'));
+  }, [needsCode, t]);
+
   const submit = async (): Promise<void> => {
+    if (submitting) return;
+    dismissExpiredNotice();
     setError(null);
     const credentials = validate(t, credentialsSchema, { email, password });
     const code = needsCode ? validate(t, totpSchema, { totpCode }) : null;
@@ -79,6 +89,8 @@ export default function LoginScreen() {
           autoComplete="one-time-code"
           maxLength={6}
           autoFocus
+          returnKeyType="go"
+          onSubmitEditing={() => void submit()}
           testID="login-totp"
         />
         <ErrorText message={error} testID="login-error" />
@@ -103,6 +115,7 @@ export default function LoginScreen() {
       <Text style={text.title} accessibilityRole="header">
         {t('auth:login.title')}
       </Text>
+      <ErrorText message={expired ? t('common:sessionExpired') : null} testID="login-expired" />
       <TextField
         label={t('auth:login.email')}
         value={email}
@@ -113,9 +126,13 @@ export default function LoginScreen() {
         autoComplete="email"
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        submitBehavior="submit"
         testID="login-email"
       />
       <TextField
+        ref={passwordRef}
         label={t('auth:login.password')}
         value={password}
         onChangeText={setPassword}
@@ -125,6 +142,8 @@ export default function LoginScreen() {
         autoComplete="current-password"
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="go"
+        onSubmitEditing={() => void submit()}
         testID="login-password"
       />
       <ErrorText message={error} testID="login-error" />

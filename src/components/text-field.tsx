@@ -1,22 +1,36 @@
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import type { Ref } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 import { ErrorText } from '@/components/error-text';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style' | 'accessibilityLabel'> {
   label: string;
   error?: string | null | undefined;
+  ref?: Ref<TextInputInstance>;
 }
 
-/** Labelled text input; the label is also the accessibility label so screen readers announce it. */
-export function TextField({ label, error, testID, ...input }: TextFieldProps) {
+/**
+ * Labelled text input. The visible label is hidden from screen readers because the input already
+ * carries it as its accessibility label; errors are announced by `ErrorText` alone.
+ */
+export function TextField({ label, error, testID, ref, ...input }: TextFieldProps) {
   return (
     <View style={styles.field}>
-      <Text style={text.label}>{label}</Text>
+      <Text style={text.label} accessible={false} importantForAccessibility="no">
+        {label}
+      </Text>
       <TextInput
         {...input}
+        ref={ref}
         testID={testID}
         accessibilityLabel={label}
-        {...(error ? { accessibilityHint: error } : {})}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, error ? styles.invalid : null]}
       />

@@ -1,8 +1,8 @@
 import { endpoints, registerRequestSchema } from '@kvnann/gastroflow-contracts';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Text, type TextInputInstance } from 'react-native';
 import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
@@ -17,6 +17,9 @@ export default function RegisterScreen() {
   const { t } = useTranslation(['auth', 'common']);
   const { signIn } = useSession();
   const router = useRouter();
+  const lastNameRef = useRef<TextInputInstance>(null);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,6 +29,7 @@ export default function RegisterScreen() {
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async (): Promise<void> => {
+    if (submitting) return;
     setError(null);
     const parsed = validate(t, registerRequestSchema, {
       firstName,
@@ -59,18 +63,26 @@ export default function RegisterScreen() {
         error={fieldErrors.firstName}
         textContentType="givenName"
         autoComplete="given-name"
+        returnKeyType="next"
+        onSubmitEditing={() => lastNameRef.current?.focus()}
+        submitBehavior="submit"
         testID="register-first-name"
       />
       <TextField
+        ref={lastNameRef}
         label={t('auth:register.lastName')}
         value={lastName}
         onChangeText={setLastName}
         error={fieldErrors.lastName}
         textContentType="familyName"
         autoComplete="family-name"
+        returnKeyType="next"
+        onSubmitEditing={() => emailRef.current?.focus()}
+        submitBehavior="submit"
         testID="register-last-name"
       />
       <TextField
+        ref={emailRef}
         label={t('auth:register.email')}
         value={email}
         onChangeText={setEmail}
@@ -80,9 +92,13 @@ export default function RegisterScreen() {
         autoComplete="email"
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        submitBehavior="submit"
         testID="register-email"
       />
       <TextField
+        ref={passwordRef}
         label={t('auth:register.password')}
         value={password}
         onChangeText={setPassword}
@@ -92,6 +108,8 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="go"
+        onSubmitEditing={() => void submit()}
         testID="register-password"
       />
       <ErrorText message={error} testID="register-error" />

@@ -1,12 +1,13 @@
-import type { TokenResponse } from '@kvnann/gastroflow-contracts';
+import type { Me, TokenResponse } from '@kvnann/gastroflow-contracts';
 import { createContext, use } from 'react';
 import type { SessionStatus } from './session-machine';
 
 export interface SessionValue {
   state: SessionStatus;
-  signIn(tokens: TokenResponse): Promise<void>;
-  signOut(): Promise<void>;
-  retry(): Promise<void>;
+  signIn: (tokens: TokenResponse) => Promise<void>;
+  signOut: () => Promise<void>;
+  applyMe: (me: Me) => boolean;
+  retry: () => Promise<void>;
 }
 
 export const SessionContext = createContext<SessionValue | null>(null);

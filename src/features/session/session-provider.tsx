@@ -58,6 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn: (tokens) => controller.signIn(tokens),
       signOut: () => controller.signOut(),
       retry: () => controller.retry(),
+      applyMe: (me) => controller.applyMe(me),
     }),
     [state, controller],
   );

@@ -57,6 +57,8 @@ export interface SessionController {
   retry(): Promise<void>;
   signIn(tokens: TokenResponse): Promise<void>;
   signOut(): Promise<void>;
+  /** Replaces the cached profile after a successful update; false when it is not the signed-in user. */
+  applyMe(me: Me): boolean;
   handleExpired(): void;
 }
 
@@ -143,6 +145,13 @@ export function createSessionController(deps: SessionControllerDeps): SessionCon
         // The local session has already ended; an unreachable server must not block sign-out.
       }
       await cleared;
+    },
+    applyMe(me) {
+      if (state.status !== 'authenticated' || state.me.id !== me.id) return false;
+      // Newer than any restore still in flight, so that one must not overwrite it.
+      epoch += 1;
+      commit({ status: 'authenticated', me });
+      return true;
     },
     handleExpired() {
       if (state.status === 'anonymous') return;

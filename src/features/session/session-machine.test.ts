@@ -414,3 +414,25 @@ describe('storage failures', () => {
     expect(controller.getState()).toEqual({ status: 'anonymous' });
   });
 });
+
+describe('applyMe', () => {
+  it('replaces the profile of the signed-in user', async () => {
+    const { deps } = setup();
+    const controller = createSessionController(deps);
+    await controller.start();
+    expect(controller.applyMe({ ...mia, locale: 'en' })).toBe(true);
+    expect(controller.getState()).toEqual({
+      status: 'authenticated',
+      me: { ...mia, locale: 'en' },
+    });
+  });
+
+  it('ignores a profile of another user or without a session', async () => {
+    const { deps } = setup();
+    const controller = createSessionController(deps);
+    expect(controller.applyMe(mia)).toBe(false);
+    await controller.start();
+    expect(controller.applyMe(noah)).toBe(false);
+    expect(controller.getState()).toEqual({ status: 'authenticated', me: mia });
+  });
+});

@@ -68,7 +68,6 @@ test-results/
 blob-report/
 
 # expo and mobile
-.expo/
 expo-env.d.ts
 *.ipa
 *.apk

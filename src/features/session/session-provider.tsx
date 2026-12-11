@@ -2,6 +2,7 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { setLocale } from '@/lib/i18n';
 import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
@@ -45,6 +46,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state.status !== 'loading') SplashScreen.hide();
   }, [state.status]);
+
+  const profileLocale = state.status === 'authenticated' ? state.me.locale : null;
+  useEffect(() => {
+    if (profileLocale !== null) void setLocale(profileLocale);
+  }, [profileLocale]);
 
   const value = useMemo<SessionValue>(
     () => ({

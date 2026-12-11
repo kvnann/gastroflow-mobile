@@ -28,8 +28,8 @@ export default function SettingsScreen() {
     setSaving(true);
     try {
       // Profile first: the language only changes in the UI once the server has stored it.
-      applyMe(await api.call(endpoints.me.update, { body: { locale } }));
-      await setLocale(locale);
+      const updated = applyMe(await api.call(endpoints.me.update, { body: { locale } }));
+      if (updated) await setLocale(locale);
     } catch (caught) {
       setError(errorMessage(t, caught));
     } finally {
@@ -59,7 +59,7 @@ export default function SettingsScreen() {
           </Text>
         </View>
       ) : null}
-      <View style={styles.group} accessibilityRole="radiogroup">
+      <View style={styles.group}>
         <Text style={text.label}>{t('common:language')}</Text>
         {locales.map((locale) => (
           <Button

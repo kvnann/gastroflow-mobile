@@ -55,6 +55,24 @@ EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm ios
 EXPO_PUBLIC_API_URL=http://10.0.2.2:3000 pnpm android
 ```
 
+## UI flows (Maestro)
+
+Install [Maestro](https://docs.maestro.dev/getting-started/installing-maestro) (needs Java 17),
+start the local stack, seed the fictional users and run a development build on a simulator:
+
+```bash
+cd ../gastroflow-infra && docker compose --profile app run --rm --no-deps api node dist/platform/seed-cli.js
+EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm ios
+maestro test -e EMAIL=mia@example.com -e PASSWORD=<development password> .maestro/
+```
+
+The development password is `devPassword` in the backend's `src/platform/seed.ts`. Every flow
+starts from a clean install (`clearState` plus `clearKeychain`, because the refresh token lives
+in the iOS Keychain), so flows can run in any order. Selectors are testIDs, independent of the
+device language. `register.yaml` creates one account per run and the API rate-limits
+registration: run it once, never in a loop. If the iOS Strong Password sheet covers the
+password field in the simulator, turn off Settings > Passwords > AutoFill Passwords there.
+
 ## Checks
 
 ```bash

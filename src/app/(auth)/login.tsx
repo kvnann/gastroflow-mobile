@@ -14,7 +14,7 @@ import { api } from '@/lib/api';
 import { text } from '@/theme';
 
 const credentialsSchema = loginRequestSchema.pick({ email: true, password: true });
-const totpSchema = z.object({ totpCode: z.string().regex(/^\d{6}$/) });
+const totpSchema = z.object({ totpCode: loginRequestSchema.shape.totpCode.unwrap() });
 
 export default function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);

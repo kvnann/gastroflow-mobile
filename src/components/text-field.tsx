@@ -16,6 +16,7 @@ export function TextField({ label, error, testID, ...input }: TextFieldProps) {
         {...input}
         testID={testID}
         accessibilityLabel={label}
+        {...(error ? { accessibilityHint: error } : {})}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, error ? styles.invalid : null]}
       />

@@ -1,9 +1,11 @@
+# Run: maestro test -e PASSWORD=<any password of 10+ characters> .maestro/register.yaml
 # Registers once per run with a unique fictional address; the backend rate-limits registration,
 # so never loop this flow.
 appId: dev.gastroflow.local
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true
 - runScript:
     file: unique-email.js
 - tapOn:
@@ -20,6 +22,7 @@ appId: dev.gastroflow.local
 - tapOn:
     id: register-password
 - inputText: ${PASSWORD}
+- hideKeyboard
 - tapOn:
     id: register-submit
 - assertVisible:

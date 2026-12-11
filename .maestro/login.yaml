@@ -2,16 +2,7 @@
 # Selectors use testIDs and a language-neutral regex so the flow passes on German and English devices.
 appId: dev.gastroflow.local
 ---
-- launchApp:
-    clearState: true
-- tapOn:
-    id: login-email
-- inputText: ${EMAIL}
-- tapOn:
-    id: login-password
-- inputText: ${PASSWORD}
-- tapOn:
-    id: login-submit
+- runFlow: subflows/sign-in.yaml
 - assertVisible:
     id: home-greeting
     text: '.*Mia.*'

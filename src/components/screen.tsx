@@ -9,7 +9,8 @@ export function Screen({ children, edges }: { children: ReactNode; edges?: Edge[
     <SafeAreaView style={styles.safe} edges={edges ?? ['top', 'bottom', 'left', 'right']}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Android is edge-to-edge, so the window no longer resizes for the keyboard on its own.
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           contentContainerStyle={styles.content}

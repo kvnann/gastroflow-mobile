@@ -1,0 +1,78 @@
+import { endpoints } from '@kvnann/gastroflow-contracts';
+import { useQueryClient } from '@tanstack/react-query';
+import { getLocales } from 'expo-localization';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
+import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
+import { createSessionController, type SessionController } from './session-machine';
+import { SessionContext, type SessionValue } from './use-session';
+
+// Called at module scope so the splash cannot hide before the session is restored.
+void SplashScreen.preventAutoHideAsync();
+
+/** Restores the session on launch and exposes it through `useSession`; renders nothing while the splash is up. */
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const [controller] = useState<SessionController>(() =>
+    createSessionController({
+      tokenStore,
+      refresh: () => api.refreshSession(),
+      loadMe: () => api.call(endpoints.me.get),
+      logout: async (refreshToken) => {
+        await api.call(endpoints.auth.logout, {
+          body: refreshToken === null ? {} : { refreshToken },
+        });
+      },
+      clearCache: () => {
+        queryClient.clear();
+      },
+    }),
+  );
+  const state = useSyncExternalStore(controller.subscribe, controller.getState);
+
+  useEffect(() => {
+    onSessionExpired(() => {
+      controller.handleExpired();
+    });
+    bindIdentityEpoch(controller.getIdentityEpoch);
+    controller.start().catch(() => {
+      controller.handleExpired();
+    });
+    return () => {
+      onSessionExpired(null);
+    };
+  }, [controller]);
+
+  useEffect(() => {
+    if (state.status !== 'loading') SplashScreen.hide();
+  }, [state.status]);
+
+  const profileLocale = state.status === 'authenticated' ? state.me.locale : null;
+  useEffect(() => {
+    if (profileLocale !== null) void setLocale(profileLocale);
+  }, [profileLocale]);
+
+  const anonymous = state.status === 'anonymous';
+  useEffect(() => {
+    // The previous user's language must not leak into the next sign-in or registration.
+    if (anonymous) void resetToDeviceLocale(getLocales());
+  }, [anonymous]);
+
+  const value = useMemo<SessionValue>(
+    () => ({
+      state,
+      signIn: (tokens) => controller.signIn(tokens),
+      signOut: () => controller.signOut(),
+      retry: () => controller.retry(),
+      applyMe: (me) => controller.applyMe(me),
+      dismissExpiredNotice: () => {
+        controller.dismissExpiredNotice();
+      },
+    }),
+    [state, controller],
+  );
+
+  if (state.status === 'loading') return null;
+  return <SessionContext value={value}>{children}</SessionContext>;
+}

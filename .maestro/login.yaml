@@ -1,0 +1,13 @@
+# Run: maestro test -e EMAIL=mia@example.com -e PASSWORD=<development password> .maestro/login.yaml
+# Selectors use testIDs and a language-neutral regex so the flow passes on German and English devices.
+appId: dev.gastroflow.local
+---
+- runFlow: subflows/sign-in.yaml
+- assertVisible:
+    id: home-greeting
+    text: '.*Mia.*'
+- stopApp
+- launchApp
+- assertVisible:
+    id: home-greeting
+    text: '.*Mia.*'

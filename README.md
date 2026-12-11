@@ -1,0 +1,96 @@
+# gastroflow-mobile
+
+Expo (SDK 58) app for iOS and Android. It is the worker app of Gastroflow, a multi-tenant
+SaaS for restaurants in Germany, and will also host a kiosk mode.
+
+## Prerequisites
+
+- Node 24 and pnpm
+- Xcode (iOS simulator) and Android Studio (Android emulator, SDK, `adb`)
+- Maestro for the UI flows, which needs Java 17. Android Studio's bundled JBR works as
+  `JAVA_HOME`.
+- The local stack from `gastroflow-infra` running on the host
+- Access to the private `@kvnann` packages on GitHub Packages. Put a token with
+  `read:packages` in your user-level `~/.npmrc`
+  (`//npm.pkg.github.com/:_authToken=<token>`); never commit it. pnpm ignores
+  credentials in a project `.npmrc`.
+
+## Setup
+
+```bash
+pnpm install
+cp .env.example .env
+```
+
+pnpm's default isolated `node_modules` layout works with Metro and autolinking on SDK 58,
+so no `nodeLinker: hoisted` is configured.
+
+## Configuration
+
+`app.config.ts` reads these variables when the app is built or started:
+
+| Variable              | Meaning                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | Required. Origin of the Gastroflow API; `https` for `preview` and `production`        |
+| `APP_VARIANT`         | `development` (default), `preview` or `production`; non-production names get a suffix |
+| `APP_BUNDLE_ID`       | iOS bundle identifier and Android package; required for `preview` and `production`    |
+
+`development` falls back to `dev.gastroflow.local`. Empty values count as unset, so the file
+from `cp .env.example .env` works as is. The variables are validated with Zod when the config
+is evaluated (`src/build-env.ts`), so a build without a valid API origin fails instead of
+producing an app that crashes on launch. The values reach the app through `expo-constants`
+`extra` and are validated again in `src/config.ts`.
+
+## Running against the local stack
+
+The local stack binds the API to the host loopback only.
+
+| Target                 | `EXPO_PUBLIC_API_URL`                                         |
+| ---------------------- | ------------------------------------------------------------- |
+| iOS simulator          | `http://localhost:3000`                                       |
+| Android emulator       | `http://10.0.2.2:3000`                                        |
+| Android phone over USB | `http://localhost:3000` after `adb reverse tcp:3000 tcp:3000` |
+| Physical iPhone        | not supported against the local stack                         |
+
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm ios
+EXPO_PUBLIC_API_URL=http://10.0.2.2:3000 pnpm android
+```
+
+## UI flows (Maestro)
+
+Install [Maestro](https://docs.maestro.dev/getting-started/installing-maestro) (needs Java 17),
+start the local stack, seed the fictional users and run a development build on a simulator:
+
+```bash
+cd ../gastroflow-infra && docker compose --profile app run --rm --no-deps api node dist/platform/seed-cli.js
+EXPO_PUBLIC_API_URL=http://localhost:3000 pnpm ios
+maestro test -e EMAIL=mia@example.com -e PASSWORD=<development password> .maestro/
+```
+
+The development password is `devPassword` in the backend's `src/platform/seed.ts`. Every flow
+starts from a clean install (`clearState` plus `clearKeychain`, because the refresh token lives
+in the iOS Keychain), so flows can run in any order. Selectors are testIDs, independent of the
+device language. `register.yaml` creates one account per run and the API rate-limits
+registration: run it once, never in a loop. If the iOS Strong Password sheet covers the
+password field in the simulator, turn off Settings > Passwords > AutoFill Passwords there.
+
+## Checks
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm expo-doctor
+```
+
+Vitest covers plain TypeScript modules that do not import `react-native`. Screens are
+covered by Maestro flows.
+
+## EAS builds
+
+`eas.json` defines three profiles, each setting `APP_VARIANT`:
+
+- `development`: development client, internal distribution
+- `preview`: internal distribution
+- `production`: store distribution
+
+Set `EXPO_PUBLIC_API_URL` and `APP_BUNDLE_ID` per profile as EAS environment variables.
+Signing credentials live only in EAS; nothing secret belongs in this repository.

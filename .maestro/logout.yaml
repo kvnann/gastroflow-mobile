@@ -1,0 +1,12 @@
+# Run: maestro test -e EMAIL=mia@example.com -e PASSWORD=<development password> .maestro/logout.yaml
+appId: dev.gastroflow.local
+---
+- runFlow: subflows/sign-in.yaml
+- assertVisible:
+    id: home-greeting
+- tapOn:
+    id: home-settings
+- tapOn:
+    id: settings-logout
+- assertVisible:
+    id: login-submit

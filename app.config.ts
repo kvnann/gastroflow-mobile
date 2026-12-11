@@ -34,12 +34,12 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'gastroflow',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   ios: { bundleIdentifier: bundleId },
   android: {
     package: bundleId,
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#1F6F5C',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -51,7 +51,7 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
+        backgroundColor: '#1F6F5C',
         image: './assets/images/splash-icon.png',
         imageWidth: 76,
       },

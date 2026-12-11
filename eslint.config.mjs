@@ -10,6 +10,7 @@ export default [
       'ios/**',
       'android/**',
       'dist/**',
+      '.maestro/**',
     ],
   },
   ...createEslintConfig({ tsconfigRootDir: import.meta.dirname, reactNative: true }),

@@ -1,0 +1,27 @@
+# Registers once per run with a unique fictional address; the backend rate-limits registration,
+# so never loop this flow.
+appId: dev.gastroflow.local
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: unique-email.js
+- tapOn:
+    id: login-register
+- tapOn:
+    id: register-first-name
+- inputText: Test
+- tapOn:
+    id: register-last-name
+- inputText: Person
+- tapOn:
+    id: register-email
+- inputText: ${output.email}
+- tapOn:
+    id: register-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: register-submit
+- assertVisible:
+    id: home-greeting
+    text: '.*Test.*'

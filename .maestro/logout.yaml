@@ -1,0 +1,20 @@
+appId: dev.gastroflow.local
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: login-submit
+- assertVisible:
+    id: home-greeting
+- tapOn:
+    id: home-settings
+- tapOn:
+    id: settings-logout
+- assertVisible:
+    id: login-submit

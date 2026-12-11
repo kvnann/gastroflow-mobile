@@ -7,7 +7,7 @@ export interface KeyValueStorage {
   deleteItemAsync(key: string): Promise<void>;
 }
 
-const REFRESH_TOKEN_KEY = 'gf.refreshToken';
+export const REFRESH_TOKEN_KEY = 'gf.refreshToken';
 
 /**
  * Token store that keeps the refresh token in secure storage and the access token in memory

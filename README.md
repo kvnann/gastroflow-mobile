@@ -31,13 +31,15 @@ so no `nodeLinker: hoisted` is configured.
 
 | Variable              | Meaning                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | Base URL of the Gastroflow API                                                        |
+| `EXPO_PUBLIC_API_URL` | Required. Origin of the Gastroflow API; `https` for `preview` and `production`        |
 | `APP_VARIANT`         | `development` (default), `preview` or `production`; non-production names get a suffix |
 | `APP_BUNDLE_ID`       | iOS bundle identifier and Android package; required for `preview` and `production`    |
 
-`development` falls back to `dev.gastroflow.local`. The values reach the app through
-`expo-constants` `extra` and are validated with Zod in `src/config.ts`; a missing or
-malformed API URL fails at startup.
+`development` falls back to `dev.gastroflow.local`. Empty values count as unset, so the file
+from `cp .env.example .env` works as is. The variables are validated with Zod when the config
+is evaluated (`src/build-env.ts`), so a build without a valid API origin fails instead of
+producing an app that crashes on launch. The values reach the app through `expo-constants`
+`extra` and are validated again in `src/config.ts`.
 
 ## Running against the local stack
 

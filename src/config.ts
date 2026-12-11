@@ -1,10 +1,13 @@
 import Constants from 'expo-constants';
 import { z } from 'zod';
+import { apiUrlProblem, variantSchema } from './build-env';
 
-const configSchema = z.object({
-  apiUrl: z.url(),
-  variant: z.enum(['development', 'preview', 'production']),
-});
+const configSchema = z
+  .object({ apiUrl: z.string(), variant: variantSchema })
+  .superRefine((value, ctx) => {
+    const problem = apiUrlProblem(value.apiUrl, value.variant);
+    if (problem !== null) ctx.addIssue({ code: 'custom', path: ['apiUrl'], message: problem });
+  });
 
 export type AppConfig = z.infer<typeof configSchema>;
 

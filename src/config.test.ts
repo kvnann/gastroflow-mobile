@@ -2,7 +2,7 @@ import { getConfig, parseConfig } from './config';
 
 // expo-constants pulls in react-native, which the node test environment cannot parse.
 vi.mock('expo-constants', () => ({
-  default: { expoConfig: { extra: { apiUrl: 'http://localhost:3000', variant: 'preview' } } },
+  default: { expoConfig: { extra: { apiUrl: 'https://api.example.com', variant: 'preview' } } },
 }));
 
 describe('parseConfig', () => {
@@ -22,6 +22,21 @@ describe('parseConfig', () => {
     );
   });
 
+  it('rejects a path, credentials or non-http scheme', () => {
+    for (const apiUrl of ['http://localhost:3000/api', 'ftp://localhost', 'http://a:b@localhost']) {
+      expect(() => parseConfig({ apiUrl, variant: 'development' })).toThrow(/apiUrl/);
+    }
+  });
+
+  it('requires https outside development', () => {
+    expect(() => parseConfig({ apiUrl: 'http://api.example.com', variant: 'production' })).toThrow(
+      /https/,
+    );
+    expect(parseConfig({ apiUrl: 'https://api.example.com', variant: 'production' }).apiUrl).toBe(
+      'https://api.example.com',
+    );
+  });
+
   it('rejects a non-url api url', () => {
     expect(() => parseConfig({ apiUrl: 'not a url', variant: 'preview' })).toThrow(/apiUrl/);
   });
@@ -33,6 +48,6 @@ describe('parseConfig', () => {
 
 describe('getConfig', () => {
   it('reads and validates the manifest extra', () => {
-    expect(getConfig()).toEqual({ apiUrl: 'http://localhost:3000', variant: 'preview' });
+    expect(getConfig()).toEqual({ apiUrl: 'https://api.example.com', variant: 'preview' });
   });
 });

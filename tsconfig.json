@@ -2,6 +2,7 @@
   "extends": "@kvnann/gastroflow-config/tsconfig/react-native.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["node", "vitest/globals"],
     "paths": { "@/*": ["./src/*"] }
   },

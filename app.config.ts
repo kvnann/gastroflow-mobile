@@ -1,15 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 import { env } from 'node:process';
-import { z } from 'zod';
-
-const variantSchema = z.enum(['development', 'preview', 'production']);
-type Variant = z.infer<typeof variantSchema>;
-
-const envSchema = z.object({
-  APP_VARIANT: variantSchema.default('development'),
-  APP_BUNDLE_ID: z.string().min(1).optional(),
-  EXPO_PUBLIC_API_URL: z.string().optional(),
-});
+import { parseBuildEnv, type Variant } from './src/build-env.ts';
 
 const nameSuffix: Record<Variant, string> = {
   development: ' (Dev)',
@@ -17,15 +8,7 @@ const nameSuffix: Record<Variant, string> = {
   production: '',
 };
 
-const parsed = envSchema.parse(env);
-const variant = parsed.APP_VARIANT;
-
-// Store builds must never fall back to the development identifier: the owner chooses the final one.
-const bundleId =
-  parsed.APP_BUNDLE_ID ?? (variant === 'development' ? 'dev.gastroflow.local' : undefined);
-if (!bundleId) {
-  throw new Error(`APP_BUNDLE_ID is required for the ${variant} variant`);
-}
+const { variant, bundleId, apiUrl } = parseBuildEnv(env);
 
 const config: ExpoConfig = {
   name: `Gastroflow${nameSuffix[variant]}`,
@@ -59,7 +42,7 @@ const config: ExpoConfig = {
   ],
   experiments: { typedRoutes: true },
   extra: {
-    apiUrl: parsed.EXPO_PUBLIC_API_URL,
+    apiUrl,
     variant,
   },
 };

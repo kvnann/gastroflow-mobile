@@ -1,8 +1,9 @@
 import { endpoints } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
+import { getLocales } from 'expo-localization';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { setLocale } from '@/lib/i18n';
+import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
 import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
@@ -52,6 +53,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (profileLocale !== null) void setLocale(profileLocale);
   }, [profileLocale]);
 
+  const anonymous = state.status === 'anonymous';
+  useEffect(() => {
+    // The previous user's language must not leak into the next sign-in or registration.
+    if (anonymous) void resetToDeviceLocale(getLocales());
+  }, [anonymous]);
+
   const value = useMemo<SessionValue>(
     () => ({
       state,
@@ -59,6 +66,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut: () => controller.signOut(),
       retry: () => controller.retry(),
       applyMe: (me) => controller.applyMe(me),
+      dismissExpiredNotice: () => {
+        controller.dismissExpiredNotice();
+      },
     }),
     [state, controller],
   );

@@ -1,6 +1,14 @@
 import { namespaces } from '@kvnann/gastroflow-i18n';
 import { describe, expect, test } from 'vitest';
-import { appResources, i18n, initI18n, initialLocale, setLocale } from './i18n';
+import {
+  appResources,
+  currentLocale,
+  i18n,
+  initI18n,
+  initialLocale,
+  resetToDeviceLocale,
+  setLocale,
+} from './i18n';
 
 test.each([
   [['tr-TR'], 'de'],
@@ -63,5 +71,22 @@ describe('language switching', () => {
   test('initI18n on an initialised instance only switches language', async () => {
     await initI18n('en');
     expect(i18n.language).toBe('en');
+  });
+});
+
+describe('device language after sign-out', () => {
+  test('falls back from the profile language to the device language', async () => {
+    await initI18n('en');
+    await setLocale('de');
+    await resetToDeviceLocale([{ languageTag: 'en-GB' }]);
+    expect(i18n.language).toBe('en');
+  });
+
+  test('a registration after the reset carries the device language, not the previous profile', async () => {
+    await initI18n('en');
+    await setLocale('de');
+    expect(currentLocale()).toBe('de');
+    await resetToDeviceLocale([{ languageTag: 'en-US' }]);
+    expect(currentLocale()).toBe('en');
   });
 });

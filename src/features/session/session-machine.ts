@@ -6,7 +6,8 @@ import {
 } from '@kvnann/gastroflow-contracts';
 
 export type SessionState =
-  | { status: 'anonymous' }
+  /** `expired` is set when a stored session ended because the server rejected it, until the login screen has shown the notice. */
+  | { status: 'anonymous'; expired?: true }
   | { status: 'authenticated'; me: Me }
   | { status: 'offline'; retrying?: true };
 
@@ -19,8 +20,17 @@ export interface BootstrapDeps {
   loadMe(): Promise<Me>;
 }
 
+// 408, 429 and an unreadable response say nothing about the token: a proxy or a backend change
+// must not sign the user out while the server-side session is still alive.
 function isUnreachable(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 0 || error.status >= 500);
+  return (
+    error instanceof ApiError &&
+    (error.status === 0 ||
+      error.status >= 500 ||
+      error.status === 408 ||
+      error.status === 429 ||
+      error.code === 'INVALID_RESPONSE')
+  );
 }
 
 /**
@@ -31,7 +41,7 @@ export async function bootstrapSession(deps: BootstrapDeps): Promise<SessionStat
   const { tokenStore } = deps;
   try {
     if ((await tokenStore.getRefreshToken()) === null) return { status: 'anonymous' };
-    if (!(await deps.refresh())) return { status: 'anonymous' };
+    if (!(await deps.refresh())) return { status: 'anonymous', expired: true };
     return { status: 'authenticated', me: await deps.loadMe() };
   } catch (error) {
     if (isUnreachable(error)) return { status: 'offline' };
@@ -60,6 +70,8 @@ export interface SessionController {
   /** Replaces the cached profile after a successful update; false when it is not the signed-in user. */
   applyMe(me: Me): boolean;
   handleExpired(): void;
+  /** Clears the expiry flag once the notice has been shown; no other transition. */
+  dismissExpiredNotice(): void;
 }
 
 /** Framework-free session state holder; the React provider only subscribes to it. */
@@ -157,7 +169,10 @@ export function createSessionController(deps: SessionControllerDeps): SessionCon
       if (state.status === 'anonymous') return;
       epoch += 1;
       identityEpoch += 1;
-      commit({ status: 'anonymous' });
+      commit({ status: 'anonymous', expired: true });
+    },
+    dismissExpiredNotice() {
+      if (state.status === 'anonymous' && state.expired) commit({ status: 'anonymous' });
     },
   };
 }

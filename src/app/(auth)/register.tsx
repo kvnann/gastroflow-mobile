@@ -1,5 +1,4 @@
 import { endpoints, registerRequestSchema } from '@kvnann/gastroflow-contracts';
-import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +10,11 @@ import { TextField } from '@/components/text-field';
 import { errorMessage, validate } from '@/features/auth/auth-errors';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
+import { currentLocale } from '@/lib/i18n';
 import { text } from '@/theme';
 
 export default function RegisterScreen() {
-  const { t, i18n } = useTranslation(['auth', 'common']);
+  const { t } = useTranslation(['auth', 'common']);
   const { signIn } = useSession();
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
@@ -32,7 +32,7 @@ export default function RegisterScreen() {
       lastName,
       email,
       password,
-      locale: resolveLocale(i18n.language),
+      locale: currentLocale(),
     });
     setFieldErrors(parsed.ok ? {} : parsed.errors);
     if (!parsed.ok) return;

@@ -8,6 +8,7 @@ export interface SessionValue {
   signOut: () => Promise<void>;
   applyMe: (me: Me) => boolean;
   retry: () => Promise<void>;
+  dismissExpiredNotice: () => void;
 }
 
 export const SessionContext = createContext<SessionValue | null>(null);

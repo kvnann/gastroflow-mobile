@@ -50,3 +50,13 @@ export async function initI18n(locale: Locale): Promise<void> {
 export async function setLocale(locale: Locale): Promise<void> {
   await i18n.changeLanguage(locale);
 }
+
+/** Returns the UI language as a supported locale; what a new account is registered with. */
+export function currentLocale(): Locale {
+  return resolveLocale(i18n.language);
+}
+
+/** Restores the device language, e.g. after sign-out ended a profile-selected language. */
+export async function resetToDeviceLocale(deviceLocales: { languageTag: string }[]): Promise<void> {
+  await setLocale(initialLocale(deviceLocales));
+}

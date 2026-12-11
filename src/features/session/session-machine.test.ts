@@ -43,6 +43,7 @@ describe('bootstrapSession', () => {
     const loadMe = vi.fn<() => Promise<Me>>();
     expect(await bootstrapSession({ tokenStore, refresh, loadMe })).toEqual({
       status: 'anonymous',
+      expired: true,
     });
     expect(await tokenStore.getRefreshToken()).toBeNull();
     expect(loadMe).not.toHaveBeenCalled();
@@ -68,12 +69,25 @@ describe('bootstrapSession', () => {
 
   it('any other error clears the store and ends anonymous', async () => {
     const tokenStore = await storeWith('r1');
-    const refresh = vi.fn().mockRejectedValue(new ApiError(400, 'INVALID_RESPONSE'));
+    const refresh = vi.fn().mockRejectedValue(new ApiError(400, 'VALIDATION_FAILED'));
     expect(await bootstrapSession({ tokenStore, refresh, loadMe: vi.fn() })).toEqual({
       status: 'anonymous',
     });
     expect(await tokenStore.getRefreshToken()).toBeNull();
     expect(tokenStore.getAccessToken()).toBeNull();
+  });
+
+  it.each([
+    [408, 'INTERNAL'],
+    [429, 'RATE_LIMITED'],
+    [200, 'INVALID_RESPONSE'],
+  ] as const)('status %i %s keeps the token and reports offline', async (status, code) => {
+    const tokenStore = await storeWith('r1');
+    const refresh = vi.fn().mockRejectedValue(new ApiError(status, code));
+    expect(await bootstrapSession({ tokenStore, refresh, loadMe: vi.fn() })).toEqual({
+      status: 'offline',
+    });
+    expect(await tokenStore.getRefreshToken()).toBe('r1');
   });
 
   it('success loads the profile and authenticates', async () => {
@@ -147,7 +161,7 @@ describe('createSessionController', () => {
     controller.handleExpired();
     slow.resolve(mia);
     await started;
-    expect(controller.getState()).toEqual({ status: 'anonymous' });
+    expect(controller.getState()).toEqual({ status: 'anonymous', expired: true });
   });
 
   it('retry leaves offline once the network is back', async () => {
@@ -255,9 +269,24 @@ describe('createSessionController', () => {
     controller.subscribe(listener);
     controller.handleExpired();
     controller.handleExpired();
-    expect(controller.getState()).toEqual({ status: 'anonymous' });
+    expect(controller.getState()).toEqual({ status: 'anonymous', expired: true });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(clearCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the expiry notice once: dismissing clears the flag, sign-out never sets it', async () => {
+    const { deps, ready } = setup();
+    await ready;
+    const controller = createSessionController(deps);
+    await controller.start();
+    controller.handleExpired();
+    controller.dismissExpiredNotice();
+    expect(controller.getState()).toEqual({ status: 'anonymous' });
+
+    const second = createSessionController(setup().deps);
+    await second.start();
+    await second.signOut();
+    expect(second.getState()).toEqual({ status: 'anonymous' });
   });
 
   it('clears the cache when the restored identity replaces another', async () => {

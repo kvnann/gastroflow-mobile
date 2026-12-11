@@ -2,7 +2,7 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { api, onSessionExpired, tokenStore } from '@/lib/api';
+import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
 
@@ -33,7 +33,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     onSessionExpired(() => {
       controller.handleExpired();
     });
-    void controller.start();
+    bindIdentityEpoch(controller.getIdentityEpoch);
+    controller.start().catch(() => {
+      controller.handleExpired();
+    });
     return () => {
       onSessionExpired(null);
     };

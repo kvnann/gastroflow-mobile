@@ -1,5 +1,6 @@
 import { ApiError, createMemoryTokenStore, type Me } from '@kvnann/gastroflow-contracts';
 import { describe, expect, it, vi } from 'vitest';
+import { createGatedTokenStore } from '@/lib/gated-token-store';
 import { bootstrapSession, createSessionController } from './session-machine';
 
 const mia: Me = {
@@ -269,5 +270,147 @@ describe('createSessionController', () => {
     await controller.retry();
     expect(controller.getState()).toEqual({ status: 'authenticated', me: noah });
     expect(clearCache).toHaveBeenCalled();
+  });
+});
+
+const credentials = {
+  accessToken: 'a1',
+  accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+  refreshToken: 'r2',
+};
+
+/** Mimics the API client: reads the token, waits for the server, then writes the rotated pair. */
+function racing(stored = 'r1') {
+  const base = setup(stored);
+  const controllerRef: { current?: ReturnType<typeof createSessionController> } = {};
+  const gated = createGatedTokenStore(
+    base.tokenStore,
+    () => controllerRef.current?.getIdentityEpoch() ?? 0,
+  );
+  const gates: ReturnType<typeof deferred<undefined>>[] = [];
+  base.deps.refresh.mockImplementation(async () => {
+    const gate = deferred<undefined>();
+    gates.push(gate);
+    await gated.getRefreshToken();
+    await gate.promise;
+    await gated.setTokens({ accessToken: 'stale-a', refreshToken: 'stale-r' });
+    return true;
+  });
+  const controller = createSessionController(base.deps);
+  controllerRef.current = controller;
+  return { ...base, controller, gates };
+}
+
+describe('session races', () => {
+  it('signOut during bootstrap leaves the store empty and the state anonymous', async () => {
+    const { controller, tokenStore, gates, ready } = racing();
+    await ready;
+    const started = controller.start();
+    await vi.waitFor(() => {
+      expect(gates).toHaveLength(1);
+    });
+    await controller.signOut();
+    gates[0]?.resolve(undefined);
+    await started;
+    expect(controller.getState()).toEqual({ status: 'anonymous' });
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(await tokenStore.getRefreshToken()).toBeNull();
+  });
+
+  it('signIn during bootstrap keeps the new tokens and user', async () => {
+    const { controller, tokenStore, deps, gates, ready } = racing();
+    await ready;
+    const started = controller.start();
+    await vi.waitFor(() => {
+      expect(gates).toHaveLength(1);
+    });
+    deps.loadMe.mockResolvedValue(noah);
+    await controller.signIn(credentials);
+    gates[0]?.resolve(undefined);
+    await started;
+    expect(controller.getState()).toEqual({ status: 'authenticated', me: noah });
+    expect(tokenStore.getAccessToken()).toBe('a1');
+    expect(await tokenStore.getRefreshToken()).toBe('r2');
+  });
+
+  it('a stale failing bootstrap does not clear a newer sign-in', async () => {
+    const { tokenStore, deps, ready } = setup();
+    await ready;
+    const slow = deferred<boolean>();
+    deps.refresh.mockReturnValueOnce(slow.promise);
+    const sessionController = createSessionController(deps);
+    const started = sessionController.start();
+    await vi.waitFor(() => {
+      expect(deps.refresh).toHaveBeenCalled();
+    });
+    deps.loadMe.mockResolvedValue(noah);
+    await sessionController.signIn(credentials);
+    slow.reject(new ApiError(400, 'INVALID_RESPONSE'));
+    await started;
+    expect(tokenStore.getAccessToken()).toBe('a1');
+    expect(await tokenStore.getRefreshToken()).toBe('r2');
+    expect(sessionController.getState()).toEqual({ status: 'authenticated', me: noah });
+  });
+
+  it('retry twice commits one result and ignores the second tap', async () => {
+    const { deps, ready } = setup();
+    await ready;
+    deps.refresh.mockRejectedValueOnce(new ApiError(0, 'NETWORK_ERROR'));
+    const controller = createSessionController(deps);
+    await controller.start();
+    const slow = deferred<boolean>();
+    deps.refresh.mockReturnValueOnce(slow.promise);
+    const first = controller.retry();
+    expect(controller.getState()).toEqual({ status: 'offline', retrying: true });
+    await controller.retry();
+    expect(deps.refresh).toHaveBeenCalledTimes(2);
+    const listener = vi.fn();
+    controller.subscribe(listener);
+    slow.resolve(true);
+    await first;
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(controller.getState()).toEqual({ status: 'authenticated', me: mia });
+  });
+
+  it('expiry after signOut is not a second transition', async () => {
+    const { deps, ready } = setup();
+    await ready;
+    const controller = createSessionController(deps);
+    await controller.start();
+    await controller.signOut();
+    const listener = vi.fn();
+    controller.subscribe(listener);
+    controller.handleExpired();
+    expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('storage failures', () => {
+  it('a throwing storage read ends bootstrap anonymous instead of hanging', async () => {
+    const tokenStore = createMemoryTokenStore();
+    vi.spyOn(tokenStore, 'getRefreshToken').mockRejectedValue(new Error('keychain locked'));
+    const state = await bootstrapSession({ tokenStore, refresh: vi.fn(), loadMe: vi.fn() });
+    expect(state).toEqual({ status: 'anonymous' });
+  });
+
+  it('a throwing clear does not stop start from committing', async () => {
+    const { deps } = setup();
+    vi.spyOn(deps.tokenStore, 'getRefreshToken').mockRejectedValue(new Error('keychain locked'));
+    vi.spyOn(deps.tokenStore, 'clear').mockRejectedValue(new Error('keychain locked'));
+    const controller = createSessionController(deps);
+    await controller.start();
+    expect(controller.getState()).toEqual({ status: 'anonymous' });
+  });
+
+  it('signIn clears the in-memory tokens and rejects when the write fails', async () => {
+    const { deps, tokenStore } = setup(null);
+    const controller = createSessionController(deps);
+    await controller.start();
+    vi.spyOn(tokenStore, 'setTokens').mockImplementationOnce(() => {
+      return Promise.reject(new Error('write failed'));
+    });
+    await expect(controller.signIn(credentials)).rejects.toThrow('write failed');
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(controller.getState()).toEqual({ status: 'anonymous' });
   });
 });

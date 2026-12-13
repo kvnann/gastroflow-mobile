@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.superpowers/
+dist/
+.expo/
+ios/
+android/

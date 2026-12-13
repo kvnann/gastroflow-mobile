@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { apiUrlProblem, parseBuildEnv } from './build-env';
+
+const base = { EXPO_PUBLIC_API_URL: 'http://localhost:3000' };
+
+describe('parseBuildEnv', () => {
+  it('treats empty values as unset', () => {
+    expect(parseBuildEnv({ ...base, APP_VARIANT: '', APP_BUNDLE_ID: '' })).toEqual({
+      variant: 'development',
+      bundleId: 'dev.gastroflow.local',
+      apiUrl: 'http://localhost:3000',
+    });
+  });
+
+  it('requires the api url even when empty', () => {
+    expect(() => parseBuildEnv({ EXPO_PUBLIC_API_URL: '' })).toThrow(/EXPO_PUBLIC_API_URL/);
+    expect(() => parseBuildEnv({})).toThrow(/EXPO_PUBLIC_API_URL/);
+  });
+
+  it('requires a bundle id for release variants', () => {
+    const env = { EXPO_PUBLIC_API_URL: 'https://api.example.com', APP_VARIANT: 'preview' };
+    expect(() => parseBuildEnv(env)).toThrow(/APP_BUNDLE_ID/);
+    expect(parseBuildEnv({ ...env, APP_BUNDLE_ID: 'com.example.gastroflow' }).bundleId).toBe(
+      'com.example.gastroflow',
+    );
+  });
+
+  it('rejects a malformed bundle id', () => {
+    expect(() => parseBuildEnv({ ...base, APP_BUNDLE_ID: 'not a bundle id' })).toThrow(
+      /APP_BUNDLE_ID/,
+    );
+  });
+
+  it('requires https for preview and production', () => {
+    for (const APP_VARIANT of ['preview', 'production']) {
+      expect(() =>
+        parseBuildEnv({ ...base, APP_VARIANT, APP_BUNDLE_ID: 'com.example.app' }),
+      ).toThrow(/https/);
+    }
+  });
+
+  it('normalises a trailing slash to the origin', () => {
+    expect(parseBuildEnv({ EXPO_PUBLIC_API_URL: 'http://10.0.2.2:3000/' }).apiUrl).toBe(
+      'http://10.0.2.2:3000',
+    );
+  });
+});
+
+describe('apiUrlProblem', () => {
+  it.each([
+    'not a url',
+    'ftp://example.com',
+    'https://user:secret@example.com',
+    'https://example.com/api',
+    'https://example.com/?a=1',
+    'https://example.com/#x',
+  ])('rejects %s', (value) => {
+    expect(apiUrlProblem(value, 'development')).not.toBeNull();
+  });
+
+  it('accepts an origin', () => {
+    expect(apiUrlProblem('https://api.example.com', 'production')).toBeNull();
+  });
+});

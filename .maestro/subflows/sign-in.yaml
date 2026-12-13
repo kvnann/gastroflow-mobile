@@ -1,0 +1,16 @@
+# Starts from a clean install and signs in with EMAIL and PASSWORD.
+# clearKeychain is needed because the refresh token lives in the iOS Keychain, which clearState keeps.
+appId: dev.gastroflow.local
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: login-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit

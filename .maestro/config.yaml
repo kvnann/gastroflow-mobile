@@ -1,0 +1,4 @@
+flows:
+  - login.yaml
+  - logout.yaml
+  - register.yaml

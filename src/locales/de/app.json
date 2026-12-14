@@ -47,6 +47,9 @@
     "confirmRequestTitle": "Schicht anfragen?",
     "withdrawn": "Deine Anfrage wurde zurückgezogen."
   },
+  "context": {
+    "switchFailed": "Der Standort dieser Benachrichtigung konnte nicht geöffnet werden."
+  },
   "push": {
     "promptTitle": "Immer auf dem Laufenden",
     "promptDescription": "Erhalten Sie eine Benachrichtigung, wenn ein Dienstplan veröffentlicht wird oder sich eine Ihrer Schichten ändert.",

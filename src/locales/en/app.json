@@ -47,6 +47,9 @@
     "confirmRequestTitle": "Request this shift?",
     "withdrawn": "Your request has been withdrawn."
   },
+  "context": {
+    "switchFailed": "The store of this notification could not be opened."
+  },
   "push": {
     "promptTitle": "Stay up to date",
     "promptDescription": "Get a notification when a plan is published or one of your shifts changes.",

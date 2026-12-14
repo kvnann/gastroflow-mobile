@@ -61,6 +61,27 @@ export function inboxRoute(n: RenderableNotification, businessId: string): Notif
   }
 }
 
+/**
+ * The store to select before opening an inbox entry: `/plan` and `/claims` show the selected
+ * store, so an entry of another store switches first. Null when the current store fits or the
+ * store is no longer active for the user (the screen then shows the current one).
+ */
+export function inboxStoreSwitch(
+  n: RenderableNotification,
+  route: NotificationRoute,
+  currentStoreId: string | null,
+  activeStoreIds: readonly string[],
+): string | null {
+  if (route.pathname !== '/plan' && route.pathname !== '/claims') return null;
+  const target = n.payload.storeId;
+  return target !== currentStoreId && activeStoreIds.includes(target) ? target : null;
+}
+
+/** Whether a push in the foreground gets a banner: only ours, and only while someone is signed in. */
+export function showsBanner(data: unknown, signedIn: boolean): boolean {
+  return signedIn && parsePushData(data) !== null;
+}
+
 /** Cached data a push makes stale: the inbox and every shift view of the business. */
 export function queriesToRefresh(push: PushData): readonly (readonly unknown[])[] {
   const { businessId, storeId } = push;
@@ -90,8 +111,9 @@ export type TapPlan =
 /**
  * What to do with a tapped push. It waits until the user is signed in and the memberships are
  * loaded (a cold start or a sign-in detour), drops it when the data is malformed or the user no
- * longer has an active store in that business, and otherwise switches business before navigating.
- * Shift links carry their own store, so the shift screen handles a store change itself.
+ * longer has an active store in that business, and otherwise switches business or store before
+ * navigating, because the plan and the claims show the selected store. Shift links carry their own
+ * store, so the shift screen handles a change itself.
  */
 export function planTap(input: {
   data: unknown;
@@ -99,6 +121,7 @@ export function planTap(input: {
   ready: boolean;
   memberships: readonly Membership[];
   currentBusinessId: string | null;
+  currentStoreId: string | null;
 }): TapPlan {
   const route = routeForNotification(input.data);
   const push = parsePushData(input.data);
@@ -116,8 +139,11 @@ export function planTap(input: {
       .find((membership) => membership.business.id === push.businessId)
       ?.stores.find((candidate) => candidate.status === 'active');
   if (fallback === undefined) return { kind: 'drop' };
+  const selectsStore = route.pathname !== '/shift/[shiftId]' && route.pathname !== '/notifications';
   const needsSwitch =
-    input.currentBusinessId !== push.businessId && route.pathname !== '/shift/[shiftId]';
+    selectsStore &&
+    (input.currentBusinessId !== push.businessId ||
+      (store !== undefined && store.id !== input.currentStoreId));
   return {
     kind: 'go',
     route,

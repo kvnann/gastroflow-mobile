@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Membership } from '@kvnann/gastroflow-contracts';
 import {
   inboxRoute,
+  inboxStoreSwitch,
   planTap,
   queriesToRefresh,
   routeForNotification,
+  showsBanner,
   parsePushData,
 } from './notification-route';
 
@@ -104,11 +106,37 @@ const membership = (businessId: string, status: 'active' | 'archived' = 'active'
   hasPin: false,
   stores: [{ id: S, name: 'Stammhaus', role: 'worker', status }],
 });
-const signedIn = { signedIn: true, ready: true, currentBusinessId: B };
+const signedIn = { signedIn: true, ready: true, currentBusinessId: B, currentStoreId: S };
+
+describe('inboxStoreSwitch', () => {
+  const claim = {
+    type: 'shift_claim.created' as const,
+    payload: { storeId: S },
+  } as unknown as Parameters<typeof inboxStoreSwitch>[0];
+  it('switches to the entry store for plan and claims only', () => {
+    expect(inboxStoreSwitch(claim, { pathname: '/claims' }, X, [S, X])).toBe(S);
+    expect(inboxStoreSwitch(claim, { pathname: '/plan', params: {} }, X, [S, X])).toBe(S);
+    expect(inboxStoreSwitch(claim, { pathname: '/claims' }, S, [S, X])).toBeNull();
+    expect(inboxStoreSwitch(claim, { pathname: '/claims' }, X, [X])).toBeNull();
+    expect(
+      inboxStoreSwitch(
+        claim,
+        { pathname: '/shift/[shiftId]', params: { shiftId: X, businessId: B, storeId: S } },
+        X,
+        [S],
+      ),
+    ).toBeNull();
+  });
+});
 
 describe('planTap', () => {
   it('waits until signed in and the memberships are known', () => {
-    const input = { data: base, memberships: [membership(B)], currentBusinessId: null };
+    const input = {
+      data: base,
+      memberships: [membership(B)],
+      currentBusinessId: null,
+      currentStoreId: null,
+    };
     expect(planTap({ ...input, signedIn: false, ready: false })).toEqual({ kind: 'wait' });
     expect(planTap({ ...input, signedIn: true, ready: false })).toEqual({ kind: 'wait' });
   });
@@ -121,6 +149,7 @@ describe('planTap', () => {
         ready: false,
         memberships: [],
         currentBusinessId: null,
+        currentStoreId: null,
       }),
     ).toEqual({ kind: 'drop' });
   });
@@ -156,6 +185,20 @@ describe('planTap', () => {
       switchTo: null,
     });
   });
+
+  it('switches to the notification store within the same business', () => {
+    const data = { ...base, type: 'shift_claim.created' };
+    const memberships = [membership(B)];
+    expect(planTap({ ...signedIn, currentStoreId: X, data, memberships })).toEqual({
+      kind: 'go',
+      route: { pathname: '/claims' },
+      switchTo: { businessId: B, storeId: S },
+    });
+    const plan = { ...base, type: 'shift_plan.published', shiftId: null };
+    expect(planTap({ ...signedIn, currentStoreId: X, data: plan, memberships })).toMatchObject({
+      switchTo: { businessId: B, storeId: S },
+    });
+  });
 });
 
 describe('queriesToRefresh', () => {
@@ -169,5 +212,13 @@ describe('queriesToRefresh', () => {
       [B, S, 'open-shifts'],
       [B, S, 'shift-claims'],
     ]);
+  });
+});
+
+describe('showsBanner', () => {
+  it('shows ours while signed in only', () => {
+    expect(showsBanner(base, true)).toBe(true);
+    expect(showsBanner(base, false)).toBe(false);
+    expect(showsBanner('x', true)).toBe(false);
   });
 });

@@ -92,9 +92,12 @@ export default function ShiftDetailScreen() {
   const target = plan.kind === 'switch' ? plan : null;
   const targetBusinessId = target?.businessId;
   const targetStoreId = target?.storeId;
+  const [switchFailed, setSwitchFailed] = useState(false);
   useEffect(() => {
     if (status === 'ready' && targetBusinessId !== undefined && targetStoreId !== undefined) {
-      void select(targetBusinessId, targetStoreId);
+      select(targetBusinessId, targetStoreId).catch(() => {
+        setSwitchFailed(true);
+      });
     }
   }, [status, targetBusinessId, targetStoreId, select]);
 
@@ -122,7 +125,12 @@ export default function ShiftDetailScreen() {
   });
 
   if (status === 'loading' || status === 'error') return <Loading />;
-  if (plan.kind === 'unavailable' || shiftId === undefined || membership === null) {
+  if (
+    plan.kind === 'unavailable' ||
+    (plan.kind === 'switch' && switchFailed) ||
+    shiftId === undefined ||
+    membership === null
+  ) {
     return <Unavailable message={t('app:shifts.detail.notFound')} />;
   }
   if (plan.kind === 'switch') return <Loading />;
@@ -156,7 +164,12 @@ export default function ShiftDetailScreen() {
       <Text style={text.title} accessibilityRole="header" testID="shift-date">
         {formatDayHeading(data.date, locale, today)}
       </Text>
-      <View style={[styles.card, data.assigneeMemberId === null && styles.open]}>
+      {data.published ? null : (
+        <Text style={text.label} accessibilityLabel={t('shifts:grid.draft')} testID="shift-draft">
+          {t('shifts:grid.draft')}
+        </Text>
+      )}
+      <View style={[styles.card, data.assigneeMemberId === null && data.published && styles.open]}>
         <Field
           label={t('app:shifts.detail.time')}
           value={`${formatShiftTimes(data)} · ${formatHours(shiftMinutes(data), locale)}`}

@@ -2,7 +2,15 @@ import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { useAppContext } from '@/features/context/context-provider';
@@ -12,7 +20,7 @@ import {
   unreadCountQuery,
   useMarkRead,
 } from '@/features/notifications/use-notifications';
-import { inboxRoute } from '@/features/push/notification-route';
+import { inboxRoute, inboxStoreSwitch } from '@/features/push/notification-route';
 import { storeQuery } from '@/features/shifts/shift-queries';
 import { useLocale } from '@/lib/use-locale';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
@@ -23,7 +31,7 @@ export default function NotificationsScreen() {
   const { t } = useTranslation(['notifications', 'app', 'common']);
   const locale = useLocale();
   const router = useRouter();
-  const { membership } = useAppContext();
+  const { membership, storeId: currentStoreId, select } = useAppContext();
   const businessId = membership?.business.id ?? null;
   const inbox = useInfiniteQuery({ ...inboxQuery(businessId ?? ''), enabled: businessId !== null });
   const unread = useQuery({ ...unreadCountQuery(businessId ?? ''), enabled: businessId !== null });
@@ -39,6 +47,9 @@ export default function NotificationsScreen() {
   });
   const zoneOf = (storeId: string): string =>
     zones[storeIds.indexOf(storeId)]?.data?.timezone ?? deviceZone();
+
+  const activeStoreIds =
+    membership?.stores.filter((store) => store.status === 'active').map((store) => store.id) ?? [];
 
   if (businessId === null) return null;
   const loading = inbox.isPending;
@@ -102,7 +113,20 @@ export default function NotificationsScreen() {
               accessibilityLabel={`${isUnread ? `${t('app:inbox.unread')}. ` : ''}${title}. ${body}`}
               onPress={() => {
                 if (isUnread) markRead.mutate({ ids: [item.id] });
-                router.push(inboxRoute(item, businessId));
+                const route = inboxRoute(item, businessId);
+                const switchTo = inboxStoreSwitch(item, route, currentStoreId, activeStoreIds);
+                if (switchTo === null) {
+                  router.push(route);
+                  return;
+                }
+                select(businessId, switchTo).then(
+                  () => {
+                    router.push(route);
+                  },
+                  () => {
+                    Alert.alert(t('app:context.switchFailed'));
+                  },
+                );
               }}
               style={styles.row}
               testID={`inbox-item-${item.id}`}

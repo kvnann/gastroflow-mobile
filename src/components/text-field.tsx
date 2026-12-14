@@ -44,7 +44,8 @@ const styles = StyleSheet.create({
   input: {
     minHeight: minTouchSize,
     borderWidth: 1,
-    borderColor: colors.border,
+    // borderStrong meets the 3:1 non-text contrast of WCAG 1.4.11; the light border does not.
+    borderColor: colors.borderStrong,
     borderRadius: radius.md,
     paddingHorizontal: space[3],
     color: colors.text,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createPushRegistration, type PushRegistrationDeps } from './push-registration';
+import {
+  PUSH_RELEASE_KEY,
+  createPushRegistration,
+  type PushRegistrationDeps,
+} from './push-registration';
 
 const TOKEN = 'ExponentPushToken[abc123]';
 
@@ -122,5 +126,84 @@ describe('pushRegistration', () => {
     const f = fakes();
     await createPushRegistration(f.deps).unregister();
     expect(f.calls).toEqual([]);
+  });
+
+  describe('stale tokens', () => {
+    const failing = (f: ReturnType<typeof fakes>, fail: { on: boolean }) => ({
+      ...f.deps,
+      api: {
+        register: (body: { token: string; platform: 'ios' | 'android' }) =>
+          f.deps.api.register(body),
+        unregister: (body: { token: string }) =>
+          fail.on ? Promise.reject(new Error('offline')) : f.deps.api.unregister(body),
+      },
+    });
+
+    it('keeps a token whose unregistration failed as pending', async () => {
+      const f = fakes();
+      const fail = { on: true };
+      const r = createPushRegistration(failing(f, fail));
+      await r.register();
+      await r.unregister();
+      expect(f.store.get(PUSH_RELEASE_KEY)).toBe(TOKEN);
+      expect(f.store.has('gf.pushToken')).toBe(false);
+    });
+
+    it('keeps a token whose unregistration timed out as pending', async () => {
+      const f = fakes();
+      const r = createPushRegistration({
+        ...f.deps,
+        api: {
+          register: (body) => f.deps.api.register(body),
+          unregister: () => new Promise(() => undefined),
+        },
+      });
+      await r.register();
+      await r.unregister({ timeoutMs: 5 });
+      expect(f.store.get(PUSH_RELEASE_KEY)).toBe(TOKEN);
+    });
+
+    it('registers the pending token to the next user who allows push', async () => {
+      const f = fakes();
+      const fail = { on: true };
+      const r = createPushRegistration(failing(f, fail));
+      await r.register();
+      await r.unregister();
+      f.calls.length = 0;
+      fail.on = false;
+      await r.releasePending({ keep: true });
+      expect(f.calls).toEqual([{ op: 'register', body: { token: TOKEN, platform: 'ios' } }]);
+      expect(f.store.has(PUSH_RELEASE_KEY)).toBe(false);
+      expect(f.store.get('gf.pushToken')).toBe(TOKEN);
+    });
+
+    it('removes the pending token again for a user without push', async () => {
+      const f = fakes();
+      const fail = { on: true };
+      const r = createPushRegistration(failing(f, fail));
+      await r.register();
+      await r.unregister();
+      f.calls.length = 0;
+      fail.on = false;
+      await r.releasePending({ keep: false });
+      expect(f.calls.map((c) => c.op)).toEqual(['register', 'unregister']);
+      expect(f.store.has(PUSH_RELEASE_KEY)).toBe(false);
+    });
+
+    it('keeps the marker when releasing fails, and does nothing without one', async () => {
+      const f = fakes();
+      await createPushRegistration(f.deps).releasePending({ keep: true });
+      expect(f.calls).toEqual([]);
+      f.store.set(PUSH_RELEASE_KEY, TOKEN);
+      const broken = createPushRegistration({
+        ...f.deps,
+        api: {
+          register: () => Promise.reject(new Error('offline')),
+          unregister: (body) => f.deps.api.unregister(body),
+        },
+      });
+      await broken.releasePending({ keep: false });
+      expect(f.store.get(PUSH_RELEASE_KEY)).toBe(TOKEN);
+    });
   });
 });

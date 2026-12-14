@@ -4,6 +4,7 @@ import {
   afterSignInTarget,
   keepsInvitationAfterLeaving,
 } from '@/features/invitations/invitation-rules';
+import { pendingLink } from '@/lib/pending-link';
 import { pendingInvitation } from '@/lib/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 
@@ -17,8 +18,16 @@ function AfterSignIn() {
     started.current = true;
     void pendingInvitation.take().then((stored) => {
       const target = afterSignInTarget(stored);
-      if (target.kind === 'home') router.replace('/');
-      else router.replace({ pathname: '/invite', params: { token: target.token } });
+      if (target.kind === 'invite') {
+        router.replace({ pathname: '/invite', params: { token: target.token } });
+        void pendingLink.clear();
+        return;
+      }
+      router.replace('/');
+      // The screen the user was opening before signing in opens on top of home.
+      void pendingLink.take().then((link) => {
+        if (link !== null) router.push(link);
+      });
     });
   }, [router]);
   return null;
@@ -33,7 +42,10 @@ export default function AuthLayout() {
   }, [authenticated]);
   useEffect(
     () => () => {
-      if (!keepsInvitationAfterLeaving(signedIn.current)) void pendingInvitation.clear();
+      if (!keepsInvitationAfterLeaving(signedIn.current)) {
+        void pendingInvitation.clear();
+        void pendingLink.clear();
+      }
     },
     [],
   );

@@ -74,6 +74,17 @@ describe('parseBuildEnv', () => {
     expect(parseBuildEnv({ ...base, EAS_PROJECT_ID: 'project-1' }).easProjectId).toBe('project-1');
   });
 
+  it('passes the Google services file path through when set', () => {
+    expect(parseBuildEnv(base)).not.toHaveProperty('googleServicesFile');
+    expect(parseBuildEnv({ ...base, GOOGLE_SERVICES_FILE: '' })).not.toHaveProperty(
+      'googleServicesFile',
+    );
+    expect(
+      parseBuildEnv({ ...base, GOOGLE_SERVICES_FILE: '/tmp/eas/google-services.json' })
+        .googleServicesFile,
+    ).toBe('/tmp/eas/google-services.json');
+  });
+
   it('rejects a malformed bundle id', () => {
     expect(() => parseBuildEnv({ ...base, APP_BUNDLE_ID: 'not a bundle id' })).toThrow(
       /APP_BUNDLE_ID/,

@@ -9,7 +9,7 @@ const nameSuffix: Record<Variant, string> = {
   production: '',
 };
 
-const { variant, bundleId, apiUrl, webUrl, easProjectId } = parseBuildEnv(env);
+const { variant, bundleId, apiUrl, webUrl, easProjectId, googleServicesFile } = parseBuildEnv(env);
 
 const config: ExpoConfig = {
   name: `Gastroflow${nameSuffix[variant]}`,
@@ -22,6 +22,8 @@ const config: ExpoConfig = {
   ios: { bundleIdentifier: bundleId },
   android: {
     package: bundleId,
+    // Android push (FCM) needs it at build time; EAS provides it as a file variable, it is never committed.
+    ...(googleServicesFile === undefined ? {} : { googleServicesFile }),
     // Merged in by dependencies but never used: the overlay permission in particular is flagged in store review.
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
@@ -44,7 +46,11 @@ const config: ExpoConfig = {
     // The Android small icon must be monochrome; the notification colour is the brand colour.
     [
       'expo-notifications',
-      { icon: './assets/images/android-icon-monochrome.png', color: tokens.color.primary },
+      {
+        icon: './assets/images/android-icon-monochrome.png',
+        color: tokens.color.primary,
+        defaultChannel: 'default',
+      },
     ],
     [
       'expo-splash-screen',
@@ -60,7 +66,7 @@ const config: ExpoConfig = {
     apiUrl,
     ...(webUrl === undefined ? {} : { webUrl }),
     variant,
-    ...(easProjectId === undefined ? {} : { eas: { projectId: easProjectId } }),
+    ...(easProjectId === undefined ? {} : { eas: { projectId: easProjectId, googleServicesFile } }),
   },
 };
 

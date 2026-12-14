@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { useAppContext } from '@/features/context/context-provider';
 import { useSession } from '@/features/session/use-session';
+import { preferencesQuery } from '@/features/notifications/use-notifications';
 import { pushRegistration } from '@/lib/push';
 import { parsePushData, planTap, queriesToRefresh } from './notification-route';
 import type { PermissionStatus } from './push-registration';
@@ -75,19 +76,27 @@ export function PushProvider({ children }: { children: ReactNode }) {
       try {
         const current = await refreshStatus();
         if (stopped()) return;
+        // A token the previous account could not release must not keep its pushes coming to this device.
+        const prefs = await queryClient.query(preferencesQuery).catch(() => null);
+        await pushRegistration.releasePending({
+          keep: current === 'granted' && prefs?.push !== false,
+        });
+        if (stopped()) return;
         if (current === 'granted') {
           await pushRegistration.register({ ask: false });
         } else if (current === 'undetermined' && (await pushRegistration.shouldPrompt(userId))) {
           if (!stopped()) setPromptDue(true);
         }
-      } catch {
+      } catch (error) {
         // Push is a convenience: a failed registration is retried at the next sign-in or launch.
+        // eslint-disable-next-line no-console -- the only trace of a failed registration; there is no logger.
+        console.warn('Push registration failed', error);
       }
     })();
     return () => {
       run.cancelled = true;
     };
-  }, [userId, refreshStatus]);
+  }, [userId, refreshStatus, queryClient]);
 
   const enable = useCallback(async (): Promise<void> => {
     setPromptDue(false);
@@ -95,7 +104,9 @@ export function PushProvider({ children }: { children: ReactNode }) {
     try {
       await pushRegistration.register();
       setStatus(await pushRegistration.status());
-    } catch {
+    } catch (error) {
+      // eslint-disable-next-line no-console -- the only trace of a failed registration; there is no logger.
+      console.warn('Push registration failed', error);
       await refreshStatus().catch(() => undefined);
     }
   }, [userId, refreshStatus]);

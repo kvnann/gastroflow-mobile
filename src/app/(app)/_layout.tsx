@@ -1,13 +1,32 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { useSession } from '@/features/session/use-session';
+import { parseAppLink } from '@/features/links/app-link';
+import { pendingLink } from '@/lib/pending-link';
 import { colors } from '@/theme';
+
+/** Sends a signed-out visitor to the login and remembers the screen they were opening. */
+function SignedOutRedirect() {
+  const pathname = usePathname();
+  const params = useGlobalSearchParams();
+  useEffect(() => {
+    const query = new URLSearchParams(
+      Object.entries(params).flatMap(([key, value]) =>
+        typeof value === 'string' ? [[key, value]] : [],
+      ),
+    ).toString();
+    const route = parseAppLink(query === '' ? pathname : `${pathname}?${query}`);
+    if (route !== null) void pendingLink.save(route);
+  }, [pathname, params]);
+  return <Redirect href="/login" />;
+}
 
 export default function AppLayout() {
   const { state } = useSession();
   const { t } = useTranslation(['common', 'account', 'shifts', 'app', 'notifications']);
-  if (state.status === 'anonymous') return <Redirect href="/login" />;
+  if (state.status === 'anonymous') return <SignedOutRedirect />;
   if (state.status === 'offline') return <Redirect href="/offline" />;
   return (
     <Stack

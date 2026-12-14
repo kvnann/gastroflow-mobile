@@ -1,15 +1,22 @@
 # Run: maestro test -e PASSWORD=<development password> -e BUSINESS_ID=<id> -e STORE_ID=<id> -e SHIFT_ID=<id> .maestro/notifications.yaml
-# Simulators cannot receive real pushes, so the deep link stands in for a tap. Before the run Jonas
+# Simulators cannot receive real pushes, so the deep link stands in for a tap; it is opened signed out and must survive the sign-in. Before the run Jonas
 # publishes a plan through the API (setup script), which leaves Lena a "plan published" notification.
 appId: dev.gastroflow.local
 ---
-- runFlow:
-    file: subflows/sign-in.yaml
-    env:
-      EMAIL: lena@example.com
-- assertVisible:
-    id: home-next-shifts
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- stopApp
 - openLink: gastroflow://shift/${SHIFT_ID}?businessId=${BUSINESS_ID}&storeId=${STORE_ID}
+- tapOn:
+    id: login-email
+- inputText: lena@example.com
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
 - assertVisible:
     id: shift-date
 - back

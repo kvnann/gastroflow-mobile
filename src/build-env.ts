@@ -35,6 +35,7 @@ const buildEnvSchema = z
     EXPO_PUBLIC_API_URL: z.string(),
     EXPO_PUBLIC_WEB_URL: z.string().optional(),
     EAS_PROJECT_ID: z.string().optional(),
+    GOOGLE_SERVICES_FILE: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     const problem = apiUrlProblem(value.EXPO_PUBLIC_API_URL, value.APP_VARIANT);
@@ -74,6 +75,8 @@ export interface BuildEnv {
   webUrl?: string;
   /** EAS project the push tokens belong to; absent in development builds without one. */
   easProjectId?: string;
+  /** Path of the Firebase client config Android push needs; an EAS file variable, never committed. */
+  googleServicesFile?: string;
 }
 
 /**
@@ -91,5 +94,8 @@ export function parseBuildEnv(env: Record<string, string | undefined>): BuildEnv
       ? {}
       : { webUrl: new URL(parsed.EXPO_PUBLIC_WEB_URL).origin }),
     ...(parsed.EAS_PROJECT_ID === undefined ? {} : { easProjectId: parsed.EAS_PROJECT_ID }),
+    ...(parsed.GOOGLE_SERVICES_FILE === undefined
+      ? {}
+      : { googleServicesFile: parsed.GOOGLE_SERVICES_FILE }),
   };
 }

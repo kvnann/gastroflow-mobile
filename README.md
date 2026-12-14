@@ -87,10 +87,6 @@ mismatch and on sign-out.
 `1234` rejected and saves `1357`. It changes Lena's stored PIN, so it is repeatable; the PIN is
 never kept on the device.
 
-`set-pin.yaml` signs in as `lena@example.com`, checks the clock code `102` on the profile, sees
-`1234` rejected and saves `1357`. It changes Lena's stored PIN, so it is repeatable; the PIN is
-never kept on the device.
-
 ## Checks
 
 ```bash

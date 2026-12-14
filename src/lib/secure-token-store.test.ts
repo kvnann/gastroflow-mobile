@@ -64,4 +64,29 @@ describe('createSecureTokenStore', () => {
     expect(await store.getRefreshToken()).toBeNull();
     expect(data.has('gf.refreshToken')).toBe(false);
   });
+
+  it('keeps the rotated token for this session and removes the stale stored one when the write fails', async () => {
+    const { data, storage } = fakeStorage({ 'gf.refreshToken': 'r1' });
+    const store = createSecureTokenStore({
+      ...storage,
+      setItemAsync: () => Promise.reject(new Error('keychain locked')),
+    });
+    await expect(store.setTokens({ accessToken: 'a2', refreshToken: 'r2' })).rejects.toThrow(
+      'keychain locked',
+    );
+    expect(await store.getRefreshToken()).toBe('r2');
+    expect(data.has('gf.refreshToken')).toBe(false);
+  });
+
+  it('still fails the write when the stale token cannot be removed either', async () => {
+    const { storage } = fakeStorage({ 'gf.refreshToken': 'r1' });
+    const store = createSecureTokenStore({
+      ...storage,
+      setItemAsync: () => Promise.reject(new Error('keychain locked')),
+      deleteItemAsync: () => Promise.reject(new Error('keychain locked')),
+    });
+    await expect(store.setTokens({ accessToken: 'a2', refreshToken: 'r2' })).rejects.toThrow(
+      'keychain locked',
+    );
+  });
 });

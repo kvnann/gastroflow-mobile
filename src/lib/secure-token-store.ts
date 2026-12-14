@@ -44,7 +44,16 @@ export function createSecureTokenStore(storage: KeyValueStorage): TokenStore {
       if (tokens.refreshToken === undefined) return Promise.resolve();
       const next = tokens.refreshToken;
       refreshToken = next;
-      return enqueue(() => storage.setItemAsync(REFRESH_TOKEN_KEY, next));
+      return enqueue(async () => {
+        try {
+          await storage.setItemAsync(REFRESH_TOKEN_KEY, next);
+        } catch (error) {
+          // The server has rotated the token, so the stored one is dead; leaving it would make the
+          // next launch present a used token. The session lasts in memory, then asks for a login.
+          await storage.deleteItemAsync(REFRESH_TOKEN_KEY).catch(() => undefined);
+          throw error;
+        }
+      });
     },
     clear: () => {
       accessToken = null;

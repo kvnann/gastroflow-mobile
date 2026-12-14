@@ -50,6 +50,11 @@ export function ClaimControl({
 
   return (
     <View style={styles.control}>
+      {state.kind === 'blocked' && state.blockers.length === 0 ? (
+        <Text style={text.muted} testID={`${testID}-blocker`}>
+          {t('app:claims.blocked')}
+        </Text>
+      ) : null}
       {state.kind === 'blocked'
         ? state.blockers.map((blocker, index) => (
             <Text

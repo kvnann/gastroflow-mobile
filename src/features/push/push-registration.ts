@@ -37,6 +37,11 @@ export interface PushRegistration {
    */
   unregister(options?: { timeoutMs?: number }): Promise<void>;
   /**
+   * Marks this device's token as pending release without calling the server, for a session that
+   * ended on its own and can no longer authorise an unregister. Never throws.
+   */
+  markForRelease(): Promise<void>;
+  /**
    * Hands a token whose unregistration failed over to the signed-in user, who now owns it on the
    * server, and removes it again unless `keep` is set (push allowed and enabled for this user).
    */
@@ -111,6 +116,16 @@ export function createPushRegistration(deps: PushRegistrationDeps): PushRegistra
           await deps.storage.setItemAsync(PUSH_RELEASE_KEY, token).catch(() => undefined);
           await deps.storage.deleteItemAsync(PUSH_TOKEN_KEY).catch(() => undefined);
         }
+      }
+    },
+    async markForRelease() {
+      try {
+        const token = await deps.storage.getItemAsync(PUSH_TOKEN_KEY);
+        if (token === null) return;
+        await deps.storage.setItemAsync(PUSH_RELEASE_KEY, token);
+        await deps.storage.deleteItemAsync(PUSH_TOKEN_KEY);
+      } catch {
+        // The token stays registered; the next sign-in rebinds it.
       }
     },
     async releasePending(options) {

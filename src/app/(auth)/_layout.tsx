@@ -40,6 +40,10 @@ export default function AuthLayout() {
   useEffect(() => {
     signedIn.current = authenticated;
   }, [authenticated]);
+  // The sign-out that suppressed saving links has finished once the login screen is up.
+  useEffect(() => {
+    pendingLink.suppress(false);
+  }, []);
   useEffect(
     () => () => {
       if (!keepsInvitationAfterLeaving(signedIn.current)) {

@@ -99,6 +99,17 @@ describe('pushRegistration', () => {
     expect(f.calls).toEqual([]);
   });
 
+  it('marks the stored token for release without calling the server', async () => {
+    const f = fakes();
+    const r = createPushRegistration(f.deps);
+    await r.register();
+    const before = f.calls.length;
+    await r.markForRelease();
+    expect(f.store.get(PUSH_RELEASE_KEY)).toBe(TOKEN);
+    expect(f.store.has('gf.pushToken')).toBe(false);
+    expect(f.calls).toHaveLength(before);
+  });
+
   it('unregisters the stored token and forgets it', async () => {
     const f = fakes();
     const r = createPushRegistration(f.deps);

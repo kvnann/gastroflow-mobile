@@ -37,17 +37,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
 
   useEffect(() => {
-    onSessionExpired(() => {
+    // The expired session cannot unregister the token, so the next sign-in releases it.
+    const expire = (): void => {
+      void pushRegistration.markForRelease();
       controller.handleExpired();
-    });
+    };
+    onSessionExpired(expire);
     bindIdentityEpoch(controller.getIdentityEpoch);
     bindSignedInUser(() => {
       const current = controller.getState();
       return current.status === 'authenticated' ? current.me.id : null;
     });
-    controller.start().catch(() => {
-      controller.handleExpired();
-    });
+    controller.start().catch(expire);
     return () => {
       onSessionExpired(null);
     };

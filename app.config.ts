@@ -66,7 +66,7 @@ const config: ExpoConfig = {
     apiUrl,
     ...(webUrl === undefined ? {} : { webUrl }),
     variant,
-    ...(easProjectId === undefined ? {} : { eas: { projectId: easProjectId, googleServicesFile } }),
+    ...(easProjectId === undefined ? {} : { eas: { projectId: easProjectId } }),
   },
 };
 

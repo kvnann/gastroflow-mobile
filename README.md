@@ -29,14 +29,14 @@ so no `nodeLinker: hoisted` is configured.
 
 `app.config.ts` reads these variables when the app is built or started:
 
-| Variable               | Meaning                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL`  | Required. Origin of the Gastroflow API; `https` for `preview` and `production`        |
-| `EXPO_PUBLIC_WEB_URL`  | Optional. Origin of the web dashboard, named in the notes about tasks done on the web |
-| `APP_VARIANT`          | `development` (default), `preview` or `production`; non-production names get a suffix |
-| `APP_BUNDLE_ID`        | iOS bundle identifier and Android package; required for `preview` and `production`    |
-| `GOOGLE_SERVICES_FILE` | Optional. Path of `google-services.json` (Android push); an EAS file variable         |
-| `EAS_PROJECT_ID`       | EAS project of the push tokens; required for `preview` and `production`               |
+| Variable               | Meaning                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`  | Required. Origin of the Gastroflow API; `https` for `preview` and `production`                                   |
+| `EXPO_PUBLIC_WEB_URL`  | Optional. Origin of the web dashboard, named in the notes about tasks done on the web                            |
+| `APP_VARIANT`          | `development` (default), `preview` or `production`; non-production names get a suffix                            |
+| `APP_BUNDLE_ID`        | iOS bundle identifier and Android package; required for `preview` and `production`                               |
+| `GOOGLE_SERVICES_FILE` | Optional. Path of `google-services.json` (Android push); an EAS file variable                                    |
+| `EAS_PROJECT_ID`       | EAS project of the push tokens; required for `preview` and `production`, set it for `development` EAS builds too |
 
 `development` falls back to `dev.gastroflow.local`. Empty values count as unset, so the file
 from `cp .env.example .env` works as is. The variables are validated with Zod when the config
@@ -112,7 +112,7 @@ Set `EXPO_PUBLIC_API_URL`, `APP_BUNDLE_ID` and `EAS_PROJECT_ID` per profile as E
 
 Nothing below is committed; all of it lives in EAS.
 
-1. Set `EAS_PROJECT_ID` for every `preview` and `production` profile (`eas init` prints it).
+1. Set `EAS_PROJECT_ID` for every EAS build profile, including `development` (`eas init` prints it).
 2. iOS: let EAS manage the credentials, or upload an APNs key (`eas credentials`), for each bundle id.
 3. Android: create a Firebase project for the package name, then
    - add the downloaded `google-services.json` as an EAS environment variable of type file named
@@ -121,4 +121,5 @@ Nothing below is committed; all of it lives in EAS.
      (`eas credentials`).
 4. Push needs a development, preview or production build on a physical device; Expo Go and
    simulators cannot receive pushes.
-   Signing credentials live only in EAS; nothing secret belongs in this repository.
+
+Signing credentials live only in EAS; nothing secret belongs in this repository.

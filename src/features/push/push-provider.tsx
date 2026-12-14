@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
+import { i18n } from '@/lib/i18n';
+import { Alert } from 'react-native';
 import {
   createContext,
   use,
@@ -15,14 +17,17 @@ import { useAppContext } from '@/features/context/context-provider';
 import { useSession } from '@/features/session/use-session';
 import { preferencesQuery } from '@/features/notifications/use-notifications';
 import { pushRegistration } from '@/lib/push';
-import { parsePushData, planTap, queriesToRefresh } from './notification-route';
+import { parsePushData, planTap, queriesToRefresh, showsBanner } from './notification-route';
 import type { PermissionStatus } from './push-registration';
 
-// A push that is not one of ours, or arrives with unreadable data, is not worth a banner.
+// Read by the notification handler, which lives outside React.
+let signedInForBanners = false;
+
+// A push that is not one of ours, or arrives while nobody is signed in, is not worth a banner.
 Notifications.setNotificationHandler({
   handleNotification: (notification) =>
     Promise.resolve({
-      shouldShowBanner: parsePushData(notification.request.content.data) !== null,
+      shouldShowBanner: showsBanner(notification.request.content.data, signedInForBanners),
       shouldShowList: true,
       shouldPlaySound: false,
       shouldSetBadge: false,
@@ -55,10 +60,13 @@ export function usePush(): PushValue {
  */
 export function PushProvider({ children }: { children: ReactNode }) {
   const { state } = useSession();
-  const { status: contextStatus, memberships, membership, select } = useAppContext();
+  const { status: contextStatus, memberships, membership, storeId, select } = useAppContext();
   const queryClient = useQueryClient();
   const router = useRouter();
   const userId = state.status === 'authenticated' ? state.me.id : null;
+  useEffect(() => {
+    signedInForBanners = userId !== null;
+  }, [userId]);
   const [status, setStatus] = useState<PushValue['status']>('loading');
   const [promptDue, setPromptDue] = useState(false);
 
@@ -155,16 +163,24 @@ export function PushProvider({ children }: { children: ReactNode }) {
       ready: contextStatus === 'ready',
       memberships,
       currentBusinessId,
+      currentStoreId: storeId,
     });
     if (plan.kind === 'wait') return;
     pending.current = null;
     Notifications.clearLastNotificationResponse();
     if (plan.kind === 'drop') return;
     void (async () => {
-      if (plan.switchTo !== null) await select(plan.switchTo.businessId, plan.switchTo.storeId);
+      if (plan.switchTo !== null) {
+        try {
+          await select(plan.switchTo.businessId, plan.switchTo.storeId);
+        } catch {
+          Alert.alert(i18n.t('app:context.switchFailed'));
+          return;
+        }
+      }
       router.push(plan.route);
     })();
-  }, [response, userId, contextStatus, memberships, currentBusinessId, select, router]);
+  }, [response, userId, contextStatus, memberships, currentBusinessId, storeId, select, router]);
 
   const value = useMemo<PushValue>(
     () => ({

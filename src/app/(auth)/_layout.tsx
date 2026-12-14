@@ -1,6 +1,9 @@
 import { Redirect, Stack, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { parseInviteToken } from '@/features/invitations/pending-invitation';
+import {
+  afterSignInTarget,
+  keepsInvitationAfterLeaving,
+} from '@/features/invitations/invitation-rules';
 import { pendingInvitation } from '@/lib/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 
@@ -13,9 +16,9 @@ function AfterSignIn() {
     if (started.current) return;
     started.current = true;
     void pendingInvitation.take().then((stored) => {
-      const token = parseInviteToken(stored);
-      if (token === null) router.replace('/');
-      else router.replace({ pathname: '/invite', params: { token } });
+      const target = afterSignInTarget(stored);
+      if (target.kind === 'home') router.replace('/');
+      else router.replace({ pathname: '/invite', params: { token: target.token } });
     });
   }, [router]);
   return null;
@@ -30,9 +33,7 @@ export default function AuthLayout() {
   }, [authenticated]);
   useEffect(
     () => () => {
-      // Leaving the sign-in screens without signing in abandons the invitation; another account
-      // signing in later must not be sent to it.
-      if (!signedIn.current) void pendingInvitation.clear();
+      if (!keepsInvitationAfterLeaving(signedIn.current)) void pendingInvitation.clear();
     },
     [],
   );

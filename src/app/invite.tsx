@@ -11,6 +11,12 @@ import { errorMessage } from '@/features/auth/auth-errors';
 import { useAppContext } from '@/features/context/context-provider';
 import { membershipsQuery } from '@/features/context/use-memberships';
 import { finishJoin } from '@/features/invitations/finish-join';
+import {
+  clearsInvitationOnAcceptError,
+  isInvitationExpired,
+  isInvitationGone,
+  isInvitationTerminal,
+} from '@/features/invitations/invitation-rules';
 import { parseInviteToken } from '@/features/invitations/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
@@ -23,17 +29,6 @@ type Router = ReturnType<typeof useRouter>;
 function leaveInvite(router: Router): void {
   if (router.canDismiss()) router.dismissAll();
   router.replace('/');
-}
-
-function isNotValid(error: unknown): boolean {
-  return (
-    error instanceof ApiError &&
-    (error.code === 'NOT_FOUND' || error.code === 'TOKEN_INVALID' || error.code === 'CONFLICT')
-  );
-}
-
-function isExpiredError(error: unknown): boolean {
-  return error instanceof ApiError && error.code === 'TOKEN_EXPIRED';
 }
 
 function Summary({ preview }: { preview: InvitationPreview }) {
@@ -83,14 +78,7 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
   const accept = useMutation({
     mutationFn: () => api.call(endpoints.invitations.accept, { body: { token } }),
     onError: (error) => {
-      // A kept token would bring the user back here after every sign-in, to the same dead end.
-      if (
-        (error instanceof ApiError && error.code === 'INVITATION_EMAIL_MISMATCH') ||
-        isNotValid(error) ||
-        isExpiredError(error)
-      ) {
-        void pendingInvitation.clear();
-      }
+      if (clearsInvitationOnAcceptError(error)) void pendingInvitation.clear();
     },
     onSuccess: async (joined) => {
       await pendingInvitation.clear();
@@ -212,19 +200,19 @@ export default function InviteScreen() {
     retry: false,
   });
 
-  const terminal =
-    token !== null &&
-    ((preview.isError && (isNotValid(preview.error) || isExpiredError(preview.error))) ||
-      preview.data?.expired === true);
+  const terminal = isInvitationTerminal({
+    hasToken: token !== null,
+    error: preview.isError ? preview.error : null,
+    expired: preview.data?.expired === true,
+  });
   useEffect(() => {
-    // A token that can never succeed must not send the next sign-in back here.
     if (terminal) void pendingInvitation.clear();
   }, [terminal]);
 
-  if (token === null || (preview.isError && isNotValid(preview.error))) {
+  if (token === null || (preview.isError && isInvitationGone(preview.error))) {
     return <Notice message={t('invitations:accept.notFound')} testID="invite-not-found" />;
   }
-  if (preview.isError && isExpiredError(preview.error)) {
+  if (preview.isError && isInvitationExpired(preview.error)) {
     return <Notice message={t('invitations:accept.expired')} testID="invite-expired" />;
   }
   if (preview.isError) {

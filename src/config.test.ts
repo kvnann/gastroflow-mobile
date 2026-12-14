@@ -31,6 +31,14 @@ describe('parseConfig', () => {
     expect(() => parseConfig({ ...base, webUrl: 'nope' })).toThrow(/webUrl/);
   });
 
+  it('requires https for the web url outside development', () => {
+    const base = { apiUrl: 'https://api.example.com', variant: 'preview' };
+    expect(() => parseConfig({ ...base, webUrl: 'http://app.example.com' })).toThrow(/webUrl/);
+    expect(parseConfig({ ...base, webUrl: 'https://app.example.com' }).webUrl).toBe(
+      'https://app.example.com',
+    );
+  });
+
   it('rejects a path, credentials or non-http scheme', () => {
     for (const apiUrl of ['http://localhost:3000/api', 'ftp://localhost', 'http://a:b@localhost']) {
       expect(() => parseConfig({ apiUrl, variant: 'development' })).toThrow(/apiUrl/);

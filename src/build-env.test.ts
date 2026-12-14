@@ -25,6 +25,20 @@ describe('parseBuildEnv', () => {
     ).toThrow(/EXPO_PUBLIC_WEB_URL/);
   });
 
+  it('requires https for the web url outside development', () => {
+    const release = {
+      EXPO_PUBLIC_API_URL: 'https://api.example.com',
+      APP_VARIANT: 'production',
+      APP_BUNDLE_ID: 'com.example.gastroflow',
+    };
+    expect(() =>
+      parseBuildEnv({ ...release, EXPO_PUBLIC_WEB_URL: 'http://app.example.com' }),
+    ).toThrow(/EXPO_PUBLIC_WEB_URL/);
+    expect(
+      parseBuildEnv({ ...release, EXPO_PUBLIC_WEB_URL: 'https://app.example.com' }).webUrl,
+    ).toBe('https://app.example.com');
+  });
+
   it('requires the api url even when empty', () => {
     expect(() => parseBuildEnv({ EXPO_PUBLIC_API_URL: '' })).toThrow(/EXPO_PUBLIC_API_URL/);
     expect(() => parseBuildEnv({})).toThrow(/EXPO_PUBLIC_API_URL/);

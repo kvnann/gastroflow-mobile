@@ -6,12 +6,14 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { useSession } from '@/features/session/use-session';
 import { secureStorage } from '@/lib/secure-storage';
 import {
-  isContextScopedQuery,
+  isStaleBusinessQuery,
   LAST_CONTEXT_KEY,
   parseLastContext,
   resolveContext,
@@ -33,14 +35,25 @@ export interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-/** Resolves the business and store the app works in; mount it only while a user is signed in. */
+/**
+ * Resolves the business and store the app works in. Mounted once at the root so every screen,
+ * including the invitation screen, shares one selection; it stays idle until a user is signed in.
+ */
 export function AppContextProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const memberships = useMemberships();
-  // undefined = the stored context has not been read yet.
-  const [last, setLast] = useState<StoreContext | null | undefined>(undefined);
+  const { state } = useSession();
+  const userId = state.status === 'authenticated' ? state.me.id : null;
+  const memberships = useMemberships(userId !== null);
+  // Tagged with its user so a selection never carries over to the next account;
+  // `last` is undefined until the stored context of the current user has been read.
+  const [lastEntry, setLastEntry] = useState<{
+    userId: string;
+    value: StoreContext | null;
+  } | null>(null);
+  const last = lastEntry !== null && lastEntry.userId === userId ? lastEntry.value : undefined;
 
   useEffect(() => {
+    if (userId === null) return;
     let cancelled = false;
     void secureStorage
       .getItemAsync(LAST_CONTEXT_KEY)
@@ -50,27 +63,48 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
       )
       .then((stored) => {
         // A selection made while the read was pending is newer than the stored one.
-        if (!cancelled) setLast((current) => current ?? stored);
+        if (!cancelled) {
+          setLastEntry((current) =>
+            current?.userId === userId ? current : { userId, value: stored },
+          );
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userId]);
 
   const select = useCallback(
     async (businessId: string, storeId: string): Promise<void> => {
       const next = { businessId, storeId };
-      // Cached data of the previous business must not show up under the new name.
-      queryClient.removeQueries({ predicate: (query) => isContextScopedQuery(query.queryKey) });
-      setLast(next);
+      if (userId !== null) setLastEntry({ userId, value: next });
       try {
         await secureStorage.setItemAsync(LAST_CONTEXT_KEY, serializeContext(next));
       } catch {
         // The choice then only lasts for this launch; the next one starts from the first membership.
       }
     },
-    [queryClient],
+    [userId],
   );
+
+  const resolvedBusinessId =
+    memberships.data === undefined || last === undefined
+      ? undefined
+      : (resolveContext(memberships.data, last)?.businessId ?? null);
+  const previousBusinessId = useRef<string | null>(null);
+  useEffect(() => {
+    if (resolvedBusinessId === undefined) return;
+    const previous = previousBusinessId.current;
+    previousBusinessId.current = resolvedBusinessId;
+    // Whatever way the business changed (picker, join, lost access), its cached data must not show under the new one.
+    queryClient.removeQueries({
+      predicate: (query) => isStaleBusinessQuery(query.queryKey, previous, resolvedBusinessId),
+    });
+  }, [resolvedBusinessId, queryClient]);
+
+  useEffect(() => {
+    if (userId === null) previousBusinessId.current = null;
+  }, [userId]);
 
   const retry = useCallback(() => {
     void memberships.refetch();

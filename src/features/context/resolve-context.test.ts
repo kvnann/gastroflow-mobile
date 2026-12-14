@@ -2,6 +2,7 @@ import type { Membership } from '@kvnann/gastroflow-contracts';
 import { describe, expect, test } from 'vitest';
 import {
   isContextScopedQuery,
+  isStaleBusinessQuery,
   parseLastContext,
   resolveContext,
   serializeContext,
@@ -114,5 +115,23 @@ describe('isContextScopedQuery', () => {
     expect(isContextScopedQuery(['stores', 'b1'])).toBe(true);
     expect(isContextScopedQuery(['shifts'])).toBe(true);
     expect(isContextScopedQuery([])).toBe(true);
+  });
+});
+
+describe('isStaleBusinessQuery', () => {
+  test('drops other businesses scoped queries once a business was resolved before', () => {
+    expect(isStaleBusinessQuery(['shifts', 'a'], 'a', 'b')).toBe(true);
+    expect(isStaleBusinessQuery(['shifts', 'b'], 'a', 'b')).toBe(false);
+    expect(isStaleBusinessQuery(['shifts', 'a'], 'a', null)).toBe(true);
+  });
+
+  test('keeps everything on first resolution or when the business is unchanged', () => {
+    expect(isStaleBusinessQuery(['shifts', 'a'], null, 'a')).toBe(false);
+    expect(isStaleBusinessQuery(['shifts', 'a'], 'a', 'a')).toBe(false);
+  });
+
+  test('keeps user-level and invitation queries', () => {
+    expect(isStaleBusinessQuery(['me', 'memberships'], 'a', 'b')).toBe(false);
+    expect(isStaleBusinessQuery(['invitations', 'preview', 't'], 'a', 'b')).toBe(false);
   });
 });

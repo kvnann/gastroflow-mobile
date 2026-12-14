@@ -9,6 +9,6 @@ export const membershipsQuery = queryOptions({
   staleTime: 30_000,
 });
 
-export function useMemberships() {
-  return useQuery(membershipsQuery);
+export function useMemberships(enabled = true) {
+  return useQuery({ ...membershipsQuery, enabled });
 }

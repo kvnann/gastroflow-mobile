@@ -8,7 +8,7 @@ import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
 import { errorMessage } from '@/features/auth/auth-errors';
-import { AppContextProvider, useAppContext } from '@/features/context/context-provider';
+import { useAppContext } from '@/features/context/context-provider';
 import { membershipsQuery } from '@/features/context/use-memberships';
 import { finishJoin } from '@/features/invitations/finish-join';
 import { parseInviteToken } from '@/features/invitations/pending-invitation';
@@ -16,6 +16,14 @@ import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
 import { pendingInvitation } from '@/lib/pending-invitation';
 import { colors, text } from '@/theme';
+
+type Router = ReturnType<typeof useRouter>;
+
+/** Goes home without leaving the used invitation in the back stack. */
+function leaveInvite(router: Router): void {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace('/');
+}
 
 function isNotValid(error: unknown): boolean {
   return (
@@ -56,7 +64,7 @@ function Notice({ message, testID }: { message: string; testID: string }) {
       <Button
         label={t('invite.continue')}
         onPress={() => {
-          router.replace('/');
+          leaveInvite(router);
         }}
         testID="invite-continue"
       />
@@ -64,7 +72,7 @@ function Notice({ message, testID }: { message: string; testID: string }) {
   );
 }
 
-/** Signed-in view; rendered inside the context provider so a joined business can be selected. */
+/** Signed-in view; selects the joined business in the app-wide context. */
 function Accept({ token, preview }: { token: string; preview: InvitationPreview }) {
   const { t } = useTranslation(['invitations', 'app']);
   const router = useRouter();
@@ -94,7 +102,7 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
           if (store) await select(joined.business.id, store.id);
         },
         goHome: () => {
-          router.replace('/');
+          leaveInvite(router);
         },
       });
     },
@@ -119,7 +127,7 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
           label={t('app:invite.continue')}
           variant="link"
           onPress={() => {
-            router.replace('/');
+            leaveInvite(router);
           }}
           testID="invite-continue"
         />
@@ -148,7 +156,7 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
           label={t('app:invite.continue')}
           variant="link"
           onPress={() => {
-            router.replace('/');
+            leaveInvite(router);
           }}
           testID="invite-continue"
         />
@@ -247,9 +255,5 @@ export default function InviteScreen() {
   if (state.status !== 'authenticated') {
     return <SignInFirst token={token} preview={preview.data} />;
   }
-  return (
-    <AppContextProvider>
-      <Accept token={token} preview={preview.data} />
-    </AppContextProvider>
-  );
+  return <Accept token={token} preview={preview.data} />;
 }

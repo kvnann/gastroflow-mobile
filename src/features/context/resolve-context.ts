@@ -54,7 +54,25 @@ export function resolveContext(
   return null;
 }
 
-/** User-level queries (key starts with `me`) survive a context switch; everything else belongs to a business. */
+/** Keys that belong to the user or to an invitation link, not to the selected business. */
+const UNSCOPED_ROOTS: readonly unknown[] = ['me', 'invitations'];
+
+/** User-level queries survive a context switch; everything else belongs to a business and its key must contain the `businessId`. */
 export function isContextScopedQuery(queryKey: readonly unknown[]): boolean {
-  return queryKey[0] !== 'me';
+  return !UNSCOPED_ROOTS.includes(queryKey[0]);
+}
+
+/**
+ * Whether a cached query must be dropped because the resolved business changed from `previous`
+ * to `next`: only after a business was resolved before, and only for business-scoped queries
+ * whose key does not already carry the new business.
+ */
+export function isStaleBusinessQuery(
+  queryKey: readonly unknown[],
+  previous: string | null,
+  next: string | null,
+): boolean {
+  if (previous === null || previous === next) return false;
+  if (!isContextScopedQuery(queryKey)) return false;
+  return next === null || !queryKey.includes(next);
 }

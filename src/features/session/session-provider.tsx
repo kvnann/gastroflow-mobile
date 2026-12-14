@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
 import { secureStorage } from '@/lib/secure-storage';
 import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
+import { pendingLink } from '@/lib/pending-link';
+import { pushRegistration } from '@/lib/push';
 import { pendingInvitation } from '@/lib/pending-invitation';
-import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
+import { api, bindIdentityEpoch, bindSignedInUser, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
 
@@ -35,13 +37,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getState);
 
   useEffect(() => {
-    onSessionExpired(() => {
+    // The expired session cannot unregister the token, so the next sign-in releases it.
+    const expire = (): void => {
+      void pushRegistration.markForRelease();
       controller.handleExpired();
-    });
+    };
+    onSessionExpired(expire);
     bindIdentityEpoch(controller.getIdentityEpoch);
-    controller.start().catch(() => {
-      controller.handleExpired();
+    bindSignedInUser(() => {
+      const current = controller.getState();
+      return current.status === 'authenticated' ? current.me.id : null;
     });
+    controller.start().catch(expire);
     return () => {
       onSessionExpired(null);
     };
@@ -65,12 +72,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionValue>(
     () => ({
       state,
-      signIn: (tokens) => controller.signIn(tokens),
+      signIn: async (tokens) => {
+        pendingLink.suppress(false);
+        await controller.signIn(tokens);
+      },
       signOut: async () => {
         // A link meant for the previous account must not surface after the next sign-in.
         await pendingInvitation.clear();
+        // Signing out on purpose must not carry the open screen over to the next user.
+        pendingLink.suppress(true);
+        await pendingLink.clear();
         // The next user of a shared device must not open the previous user's store.
         await secureStorage.deleteItemAsync(LAST_CONTEXT_KEY).catch(() => undefined);
+        // The token must leave the account while the session can still authorise it, but never delay logout for long.
+        await pushRegistration.unregister();
         await controller.signOut();
       },
       retry: () => controller.retry(),

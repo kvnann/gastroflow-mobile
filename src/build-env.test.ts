@@ -25,17 +25,64 @@ describe('parseBuildEnv', () => {
     ).toThrow(/EXPO_PUBLIC_WEB_URL/);
   });
 
+  it('requires https for the web url outside development', () => {
+    const release = {
+      EXPO_PUBLIC_API_URL: 'https://api.example.com',
+      APP_VARIANT: 'production',
+      APP_BUNDLE_ID: 'com.example.gastroflow',
+      EAS_PROJECT_ID: 'project-1',
+    };
+    expect(() =>
+      parseBuildEnv({ ...release, EXPO_PUBLIC_WEB_URL: 'http://app.example.com' }),
+    ).toThrow(/EXPO_PUBLIC_WEB_URL/);
+    expect(
+      parseBuildEnv({ ...release, EXPO_PUBLIC_WEB_URL: 'https://app.example.com' }).webUrl,
+    ).toBe('https://app.example.com');
+  });
+
   it('requires the api url even when empty', () => {
     expect(() => parseBuildEnv({ EXPO_PUBLIC_API_URL: '' })).toThrow(/EXPO_PUBLIC_API_URL/);
     expect(() => parseBuildEnv({})).toThrow(/EXPO_PUBLIC_API_URL/);
   });
 
   it('requires a bundle id for release variants', () => {
-    const env = { EXPO_PUBLIC_API_URL: 'https://api.example.com', APP_VARIANT: 'preview' };
+    const env = {
+      EXPO_PUBLIC_API_URL: 'https://api.example.com',
+      APP_VARIANT: 'preview',
+      EAS_PROJECT_ID: 'project-1',
+    };
     expect(() => parseBuildEnv(env)).toThrow(/APP_BUNDLE_ID/);
     expect(parseBuildEnv({ ...env, APP_BUNDLE_ID: 'com.example.gastroflow' }).bundleId).toBe(
       'com.example.gastroflow',
     );
+  });
+
+  it('requires the EAS project id for preview and production only', () => {
+    const release = {
+      EXPO_PUBLIC_API_URL: 'https://api.example.com',
+      APP_BUNDLE_ID: 'com.example.gastroflow',
+    };
+    for (const APP_VARIANT of ['preview', 'production']) {
+      expect(() => parseBuildEnv({ ...release, APP_VARIANT })).toThrow(/EAS_PROJECT_ID/);
+      expect(parseBuildEnv({ ...release, APP_VARIANT, EAS_PROJECT_ID: 'project-1' })).toMatchObject(
+        {
+          easProjectId: 'project-1',
+        },
+      );
+    }
+    expect(parseBuildEnv(base)).not.toHaveProperty('easProjectId');
+    expect(parseBuildEnv({ ...base, EAS_PROJECT_ID: 'project-1' }).easProjectId).toBe('project-1');
+  });
+
+  it('passes the Google services file path through when set', () => {
+    expect(parseBuildEnv(base)).not.toHaveProperty('googleServicesFile');
+    expect(parseBuildEnv({ ...base, GOOGLE_SERVICES_FILE: '' })).not.toHaveProperty(
+      'googleServicesFile',
+    );
+    expect(
+      parseBuildEnv({ ...base, GOOGLE_SERVICES_FILE: '/tmp/eas/google-services.json' })
+        .googleServicesFile,
+    ).toBe('/tmp/eas/google-services.json');
   });
 
   it('rejects a malformed bundle id', () => {
@@ -47,7 +94,12 @@ describe('parseBuildEnv', () => {
   it('requires https for preview and production', () => {
     for (const APP_VARIANT of ['preview', 'production']) {
       expect(() =>
-        parseBuildEnv({ ...base, APP_VARIANT, APP_BUNDLE_ID: 'com.example.app' }),
+        parseBuildEnv({
+          ...base,
+          APP_VARIANT,
+          APP_BUNDLE_ID: 'com.example.app',
+          EAS_PROJECT_ID: 'project-1',
+        }),
       ).toThrow(/https/);
     }
   });

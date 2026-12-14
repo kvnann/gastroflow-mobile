@@ -54,6 +54,35 @@ export function resolveContext(
   return null;
 }
 
+export type ContextSwitchPlan =
+  | { kind: 'none' }
+  | { kind: 'switch'; businessId: string; storeId: string }
+  | { kind: 'unavailable' };
+
+/**
+ * What a link that names a business and store needs: nothing when it matches the current context
+ * or names none, a switch when the user has an active store there, otherwise it cannot be opened.
+ */
+export function planContextSwitch(
+  memberships: readonly Membership[],
+  current: StoreContext | null,
+  requested: { businessId?: string | undefined; storeId?: string | undefined },
+): ContextSwitchPlan {
+  const { businessId, storeId } = requested;
+  if (businessId === undefined || storeId === undefined) return { kind: 'none' };
+  if (current?.businessId === businessId && current.storeId === storeId) return { kind: 'none' };
+  if (!hasActiveStore(memberships, { businessId, storeId })) return { kind: 'unavailable' };
+  return { kind: 'switch', businessId, storeId };
+}
+
+/** The user belongs to businesses, but none of them has an active store left. */
+export function hasOnlyArchivedStores(memberships: readonly Membership[]): boolean {
+  return (
+    memberships.length > 0 &&
+    memberships.every((membership) => membership.stores.every((store) => store.status !== 'active'))
+  );
+}
+
 /** Keys that belong to the user or to an invitation link, not to the selected business. */
 const UNSCOPED_ROOTS: readonly unknown[] = ['me', 'invitations'];
 

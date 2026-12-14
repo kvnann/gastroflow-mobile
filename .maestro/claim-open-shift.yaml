@@ -1,0 +1,53 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/claim-open-shift.yaml
+# Paul (instant store) takes an open shift; Lena (approval store) requests one; Jonas approves it.
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: paul@example.com
+- tapOn:
+    id: home-open-shifts
+- tapOn:
+    id: '.*-claim'
+    index: 0
+- tapOn:
+    id: claim-confirm
+- back
+- tapOn:
+    id: home-my-shifts
+- assertVisible:
+    id: '.*my-shift-.*'
+- back
+- tapOn:
+    id: home-profile
+- tapOn:
+    id: profile-logout
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: lena@example.com
+- tapOn:
+    id: home-open-shifts
+- tapOn:
+    id: '.*-claim'
+    index: 0
+- tapOn:
+    id: claim-confirm
+- assertVisible: 'Angefragt|Request pending|Anfrage ausstehend'
+- back
+- tapOn:
+    id: home-profile
+- tapOn:
+    id: profile-logout
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: jonas@example.com
+- tapOn:
+    id: home-claims
+- tapOn:
+    id: '.*-approve'
+    index: 0
+- assertNotVisible:
+    id: '.*-approve'

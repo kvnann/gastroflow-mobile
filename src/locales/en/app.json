@@ -6,5 +6,71 @@
   "pin": {
     "progress": "{{count}} of {{total}} digits entered",
     "done": "Done"
+  },
+  "home": {
+    "archivedOnly": {
+      "title": "Your stores are archived",
+      "description": "All stores of your businesses are archived. Ask your manager to reopen a store or to add you to another one."
+    },
+    "nextShifts": "Next shifts",
+    "allShifts": "Show all",
+    "openShifts": "Open shifts ({{count}})",
+    "claims": "Shift requests ({{count}})"
+  },
+  "day": {
+    "tomorrow": "Tomorrow",
+    "format": "{{weekday}}, {{month}}/{{day}}",
+    "short": "{{month}}/{{day}}"
+  },
+  "hours": "{{value, number(maximumFractionDigits: 1)}} h",
+  "shifts": {
+    "openShift": "Open shift",
+    "you": "You",
+    "plan": "Store plan",
+    "weekRange": "{{from}} – {{to}}",
+    "loadError": "The shifts could not be loaded.",
+    "detail": {
+      "time": "Time",
+      "break": "Break",
+      "note": "Note",
+      "store": "Store",
+      "assignee": "Assigned to",
+      "date": "Date",
+      "notFound": "This shift is not available.",
+      "switching": "Opening the store of this shift"
+    }
+  },
+  "claims": {
+    "yours": "Yours",
+    "blocked": "Not available",
+    "confirmTitle": "Take this shift?",
+    "confirmRequestTitle": "Request this shift?",
+    "withdrawn": "Your request has been withdrawn."
+  },
+  "context": {
+    "switchFailed": "The store of this notification could not be opened."
+  },
+  "push": {
+    "promptTitle": "Stay up to date",
+    "promptDescription": "Get a notification when a plan is published or one of your shifts changes.",
+    "enable": "Turn on notifications",
+    "later": "Not now",
+    "status": "Push notifications on this device",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "statusUnavailable": "Not available on this device",
+    "openSettings": "Open system settings"
+  },
+  "inbox": {
+    "unread": "Unread",
+    "bell_one": "Notifications, {{count}} unread",
+    "bell_other": "Notifications, {{count}} unread",
+    "loadError": "The notifications could not be loaded.",
+    "loadMore": "Load more"
+  },
+  "notificationPreferences": {
+    "loadError": "The notification settings could not be loaded.",
+    "saveError": "The notification settings could not be saved.",
+    "pushHint": "Applies to all your devices."
   }
 }

@@ -25,23 +25,6 @@ export function apiUrlProblem(value: string, variant: Variant): string | null {
   return null;
 }
 
-/** True when `value` is not a bare http(s) origin; a trailing slash is tolerated. */
-export function originProblem(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
-      url.username !== '' ||
-      url.password !== '' ||
-      url.pathname !== '/' ||
-      url.search !== '' ||
-      url.hash !== ''
-    );
-  } catch {
-    return true;
-  }
-}
-
 // Android package names are the stricter of the two platforms' identifier rules.
 const bundleIdPattern = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/;
 
@@ -51,24 +34,34 @@ const buildEnvSchema = z
     APP_BUNDLE_ID: z.string().regex(bundleIdPattern).optional(),
     EXPO_PUBLIC_API_URL: z.string(),
     EXPO_PUBLIC_WEB_URL: z.string().optional(),
+    EAS_PROJECT_ID: z.string().optional(),
+    GOOGLE_SERVICES_FILE: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     const problem = apiUrlProblem(value.EXPO_PUBLIC_API_URL, value.APP_VARIANT);
     if (problem !== null) {
       ctx.addIssue({ code: 'custom', path: ['EXPO_PUBLIC_API_URL'], message: problem });
     }
-    if (value.EXPO_PUBLIC_WEB_URL !== undefined && originProblem(value.EXPO_PUBLIC_WEB_URL)) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['EXPO_PUBLIC_WEB_URL'],
-        message: 'must be an absolute http(s) origin',
-      });
+    const webProblem =
+      value.EXPO_PUBLIC_WEB_URL === undefined
+        ? null
+        : apiUrlProblem(value.EXPO_PUBLIC_WEB_URL, value.APP_VARIANT);
+    if (webProblem !== null) {
+      ctx.addIssue({ code: 'custom', path: ['EXPO_PUBLIC_WEB_URL'], message: webProblem });
     }
     // Store builds must never fall back to the development identifier: the owner chooses the final one.
     if (value.APP_VARIANT !== 'development' && value.APP_BUNDLE_ID === undefined) {
       ctx.addIssue({
         code: 'custom',
         path: ['APP_BUNDLE_ID'],
+        message: `is required for the ${value.APP_VARIANT} variant`,
+      });
+    }
+    // Without the EAS project a store build could not obtain an Expo push token.
+    if (value.APP_VARIANT !== 'development' && value.EAS_PROJECT_ID === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EAS_PROJECT_ID'],
         message: `is required for the ${value.APP_VARIANT} variant`,
       });
     }
@@ -80,6 +73,10 @@ export interface BuildEnv {
   apiUrl: string;
   /** Where the web dashboard lives; shown to users for tasks the app does not offer. */
   webUrl?: string;
+  /** EAS project the push tokens belong to; absent in development builds without one. */
+  easProjectId?: string;
+  /** Path of the Firebase client config Android push needs; an EAS file variable, never committed. */
+  googleServicesFile?: string;
 }
 
 /**
@@ -96,5 +93,9 @@ export function parseBuildEnv(env: Record<string, string | undefined>): BuildEnv
     ...(parsed.EXPO_PUBLIC_WEB_URL === undefined
       ? {}
       : { webUrl: new URL(parsed.EXPO_PUBLIC_WEB_URL).origin }),
+    ...(parsed.EAS_PROJECT_ID === undefined ? {} : { easProjectId: parsed.EAS_PROJECT_ID }),
+    ...(parsed.GOOGLE_SERVICES_FILE === undefined
+      ? {}
+      : { googleServicesFile: parsed.GOOGLE_SERVICES_FILE }),
   };
 }

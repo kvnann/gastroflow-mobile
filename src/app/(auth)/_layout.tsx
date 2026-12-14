@@ -1,6 +1,10 @@
 import { Redirect, Stack, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { parseInviteToken } from '@/features/invitations/pending-invitation';
+import {
+  afterSignInTarget,
+  keepsInvitationAfterLeaving,
+} from '@/features/invitations/invitation-rules';
+import { pendingLink } from '@/lib/pending-link';
 import { pendingInvitation } from '@/lib/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 
@@ -13,9 +17,17 @@ function AfterSignIn() {
     if (started.current) return;
     started.current = true;
     void pendingInvitation.take().then((stored) => {
-      const token = parseInviteToken(stored);
-      if (token === null) router.replace('/');
-      else router.replace({ pathname: '/invite', params: { token } });
+      const target = afterSignInTarget(stored);
+      if (target.kind === 'invite') {
+        router.replace({ pathname: '/invite', params: { token: target.token } });
+        void pendingLink.clear();
+        return;
+      }
+      router.replace('/');
+      // The screen the user was opening before signing in opens on top of home.
+      void pendingLink.take().then((link) => {
+        if (link !== null) router.push(link);
+      });
     });
   }, [router]);
   return null;
@@ -28,11 +40,16 @@ export default function AuthLayout() {
   useEffect(() => {
     signedIn.current = authenticated;
   }, [authenticated]);
+  // The sign-out that suppressed saving links has finished once the login screen is up.
+  useEffect(() => {
+    pendingLink.suppress(false);
+  }, []);
   useEffect(
     () => () => {
-      // Leaving the sign-in screens without signing in abandons the invitation; another account
-      // signing in later must not be sent to it.
-      if (!signedIn.current) void pendingInvitation.clear();
+      if (!keepsInvitationAfterLeaving(signedIn.current)) {
+        void pendingInvitation.clear();
+        void pendingLink.clear();
+      }
     },
     [],
   );

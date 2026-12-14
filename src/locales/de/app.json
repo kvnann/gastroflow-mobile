@@ -6,5 +6,71 @@
   "pin": {
     "progress": "{{count}} von {{total}} Ziffern eingegeben",
     "done": "Fertig"
+  },
+  "home": {
+    "archivedOnly": {
+      "title": "Ihre Standorte sind archiviert",
+      "description": "Alle Standorte Ihrer Betriebe sind archiviert. Bitten Sie Ihre Leitung, einen Standort wieder zu öffnen oder Sie einem anderen zuzuordnen."
+    },
+    "nextShifts": "Nächste Schichten",
+    "allShifts": "Alle anzeigen",
+    "openShifts": "Offene Schichten ({{count}})",
+    "claims": "Schichtanfragen ({{count}})"
+  },
+  "day": {
+    "tomorrow": "Morgen",
+    "format": "{{weekday}}., {{day}}.{{month}}.",
+    "short": "{{day}}.{{month}}."
+  },
+  "hours": "{{value, number(maximumFractionDigits: 1)}} h",
+  "shifts": {
+    "openShift": "Offene Schicht",
+    "you": "Sie",
+    "plan": "Dienstplan",
+    "weekRange": "{{from}} – {{to}}",
+    "loadError": "Die Schichten konnten nicht geladen werden.",
+    "detail": {
+      "time": "Zeit",
+      "break": "Pause",
+      "note": "Hinweis",
+      "store": "Standort",
+      "assignee": "Zugewiesen an",
+      "date": "Datum",
+      "notFound": "Diese Schicht ist nicht verfügbar.",
+      "switching": "Der Standort dieser Schicht wird geöffnet"
+    }
+  },
+  "claims": {
+    "yours": "Deine Schicht",
+    "blocked": "Nicht verfügbar",
+    "confirmTitle": "Schicht übernehmen?",
+    "confirmRequestTitle": "Schicht anfragen?",
+    "withdrawn": "Deine Anfrage wurde zurückgezogen."
+  },
+  "context": {
+    "switchFailed": "Der Standort dieser Benachrichtigung konnte nicht geöffnet werden."
+  },
+  "push": {
+    "promptTitle": "Immer auf dem Laufenden",
+    "promptDescription": "Erhalten Sie eine Benachrichtigung, wenn ein Dienstplan veröffentlicht wird oder sich eine Ihrer Schichten ändert.",
+    "enable": "Benachrichtigungen aktivieren",
+    "later": "Jetzt nicht",
+    "status": "Push-Benachrichtigungen auf diesem Gerät",
+    "statusOn": "An",
+    "statusOff": "Aus",
+    "statusUnavailable": "Auf diesem Gerät nicht verfügbar",
+    "openSettings": "Systemeinstellungen öffnen"
+  },
+  "inbox": {
+    "unread": "Ungelesen",
+    "bell_one": "Benachrichtigungen, {{count}} ungelesen",
+    "bell_other": "Benachrichtigungen, {{count}} ungelesen",
+    "loadError": "Die Benachrichtigungen konnten nicht geladen werden.",
+    "loadMore": "Mehr laden"
+  },
+  "notificationPreferences": {
+    "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
+    "saveError": "Die Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
+    "pushHint": "Gilt für alle Ihre Geräte."
   }
 }

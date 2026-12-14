@@ -20,13 +20,27 @@ export function onSessionExpired(listener: (() => void) | null): void {
   expiredListener = listener;
 }
 
+let signedInUserId: () => string | null = () => null;
+
+/** Supplies the signed-in user's id so tokens issued for another account are dropped. */
+export function bindSignedInUser(source: () => string | null): void {
+  signedInUserId = source;
+}
+
+const gatedTokenStore = createGatedTokenStore(
+  tokenStore,
+  () => identityEpoch(),
+  () => signedInUserId(),
+);
+
 export const api = createApiClient({
   baseUrl: getConfig().apiUrl,
   clientKind: 'mobile',
-  tokenStore: createGatedTokenStore(tokenStore, () => identityEpoch()),
+  tokenStore: gatedTokenStore,
   // Resolved per call: the client would otherwise capture the global fetch at import time.
   fetchFn: (input, init) => fetch(input, init),
   onSessionExpired: () => {
-    expiredListener?.();
+    // A refresh that began under an earlier identity must not end the current user's session.
+    if (gatedTokenStore.isCurrent()) expiredListener?.();
   },
 });

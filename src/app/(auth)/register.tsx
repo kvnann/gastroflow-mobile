@@ -15,7 +15,7 @@ import { text } from '@/theme';
 
 export default function RegisterScreen() {
   const { t } = useTranslation(['auth', 'common']);
-  const { signIn } = useSession();
+  const { signIn, dismissExpiredNotice } = useSession();
   const router = useRouter();
   const lastNameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
@@ -123,6 +123,7 @@ export default function RegisterScreen() {
         label={t('auth:register.hasAccount')}
         variant="link"
         onPress={() => {
+          dismissExpiredNotice();
           router.replace('/login');
         }}
         testID="register-login"

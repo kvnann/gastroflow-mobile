@@ -1,12 +1,15 @@
 import Constants from 'expo-constants';
 import { z } from 'zod';
-import { apiUrlProblem, variantSchema } from './build-env';
+import { apiUrlProblem, originProblem, variantSchema } from './build-env';
 
 const configSchema = z
-  .object({ apiUrl: z.string(), variant: variantSchema })
+  .object({ apiUrl: z.string(), webUrl: z.string().optional(), variant: variantSchema })
   .superRefine((value, ctx) => {
     const problem = apiUrlProblem(value.apiUrl, value.variant);
     if (problem !== null) ctx.addIssue({ code: 'custom', path: ['apiUrl'], message: problem });
+    if (value.webUrl !== undefined && originProblem(value.webUrl)) {
+      ctx.addIssue({ code: 'custom', path: ['webUrl'], message: 'must be an http(s) origin' });
+    }
   });
 
 export type AppConfig = z.infer<typeof configSchema>;

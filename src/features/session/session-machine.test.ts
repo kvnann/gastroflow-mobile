@@ -182,6 +182,7 @@ describe('createSessionController', () => {
     expect(controller.getState()).toEqual({ status: 'anonymous' });
     clearCache.mockClear();
     await controller.signIn({
+      userId: mia.id,
       accessToken: 'a1',
       accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
       refreshToken: 'r2',
@@ -199,6 +200,7 @@ describe('createSessionController', () => {
     const controller = createSessionController(deps);
     await controller.start();
     const signingIn = controller.signIn({
+      userId: mia.id,
       accessToken: 'a1',
       accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
       refreshToken: 'r2',
@@ -219,6 +221,7 @@ describe('createSessionController', () => {
     await controller.start();
     await expect(
       controller.signIn({
+        userId: mia.id,
         accessToken: 'a1',
         accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         refreshToken: 'r2',
@@ -303,6 +306,7 @@ describe('createSessionController', () => {
 });
 
 const credentials = {
+  userId: mia.id,
   accessToken: 'a1',
   accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
   refreshToken: 'r2',

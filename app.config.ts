@@ -9,7 +9,7 @@ const nameSuffix: Record<Variant, string> = {
   production: '',
 };
 
-const { variant, bundleId, apiUrl } = parseBuildEnv(env);
+const { variant, bundleId, apiUrl, webUrl } = parseBuildEnv(env);
 
 const config: ExpoConfig = {
   name: `Gastroflow${nameSuffix[variant]}`,
@@ -53,6 +53,7 @@ const config: ExpoConfig = {
   experiments: { typedRoutes: true },
   extra: {
     apiUrl,
+    ...(webUrl === undefined ? {} : { webUrl }),
     variant,
   },
 };

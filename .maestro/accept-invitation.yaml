@@ -1,0 +1,33 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/accept-invitation.yaml
+# Opens the seeded invitation link for nina@example.com while the app is closed and logged out,
+# signs in, and expects to land back on the invitation. The seeded token is public dev data
+# printed by the backend seed; an accepted invitation needs a re-seed before the next run.
+appId: dev.gastroflow.local
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- stopApp
+- openLink: gastroflow://invite?token=dev-invite-nina
+- assertVisible:
+    id: invite-summary
+- tapOn:
+    id: invite-login
+- tapOn:
+    id: login-email
+- inputText: nina@example.com
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- assertVisible:
+    id: invite-join
+- tapOn:
+    id: invite-join
+- assertVisible:
+    id: home-business
+- assertVisible:
+    id: home-store
+    text: Hauptbahnhof

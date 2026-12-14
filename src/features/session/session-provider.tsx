@@ -3,7 +3,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getLocales } from 'expo-localization';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
+import { secureStorage } from '@/lib/secure-storage';
 import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
+import { pendingInvitation } from '@/lib/pending-invitation';
 import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
@@ -63,7 +66,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       signIn: (tokens) => controller.signIn(tokens),
-      signOut: () => controller.signOut(),
+      signOut: async () => {
+        // A link meant for the previous account must not surface after the next sign-in.
+        await pendingInvitation.clear();
+        // The next user of a shared device must not open the previous user's store.
+        await secureStorage.deleteItemAsync(LAST_CONTEXT_KEY).catch(() => undefined);
+        await controller.signOut();
+      },
       retry: () => controller.retry(),
       applyMe: (me) => controller.applyMe(me),
       dismissExpiredNotice: () => {

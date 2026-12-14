@@ -5,8 +5,8 @@ appId: dev.gastroflow.local
 - assertVisible:
     id: home-greeting
 - tapOn:
-    id: home-settings
+    id: home-profile
 - tapOn:
-    id: settings-logout
+    id: profile-logout
 - assertVisible:
     id: login-submit

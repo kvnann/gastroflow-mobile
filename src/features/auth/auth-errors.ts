@@ -2,10 +2,15 @@ import { ApiError, errorCodes, passwordSchema } from '@kvnann/gastroflow-contrac
 import type { TFunction } from 'i18next';
 import type { z } from 'zod';
 
+/** Stable error code of an API failure; unknown failures count as `INTERNAL`. */
+export function errorCode(error: unknown): string {
+  const known = error instanceof ApiError && (errorCodes as readonly string[]).includes(error.code);
+  return known ? error.code : 'INTERNAL';
+}
+
 /** Translated message for an API failure; unknown codes fall back to the generic error. */
 export function errorMessage(t: TFunction, error: unknown): string {
-  const known = error instanceof ApiError && (errorCodes as readonly string[]).includes(error.code);
-  return t(`errors:${known ? error.code : 'INTERNAL'}`);
+  return t(`errors:${errorCode(error)}`);
 }
 
 /** Maps a zod issue to a translated `auth:validation.*` message, so raw zod text never reaches the UI. */

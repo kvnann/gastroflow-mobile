@@ -1,4 +1,9 @@
-import { ApiError, endpoints, loginRequestSchema } from '@kvnann/gastroflow-contracts';
+import {
+  ApiError,
+  endpoints,
+  loginRequestSchema,
+  totpCodeSchema,
+} from '@kvnann/gastroflow-contracts';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +19,7 @@ import { api } from '@/lib/api';
 import { text } from '@/theme';
 
 const credentialsSchema = loginRequestSchema.pick({ email: true, password: true });
-const totpSchema = z.object({ totpCode: loginRequestSchema.shape.totpCode.unwrap() });
+const totpSchema = z.object({ totpCode: totpCodeSchema });
 
 export default function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -165,6 +170,7 @@ export default function LoginScreen() {
         label={t('auth:login.noAccount')}
         variant="link"
         onPress={() => {
+          dismissExpiredNotice();
           router.push('/register');
         }}
         testID="login-register"

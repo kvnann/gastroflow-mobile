@@ -18,6 +18,8 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: t('common:appName') }} />
+      <Stack.Screen name="profile" options={{ title: t('account:profile.title') }} />
+      <Stack.Screen name="set-pin" options={{ title: t('account:pin.title') }} />
       <Stack.Screen name="settings" options={{ title: t('account:title') }} />
     </Stack>
   );

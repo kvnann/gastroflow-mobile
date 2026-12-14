@@ -32,6 +32,7 @@ so no `nodeLinker: hoisted` is configured.
 | Variable              | Meaning                                                                               |
 | --------------------- | ------------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_API_URL` | Required. Origin of the Gastroflow API; `https` for `preview` and `production`        |
+| `EXPO_PUBLIC_WEB_URL` | Optional. Origin of the web dashboard, named in the notes about tasks done on the web |
 | `APP_VARIANT`         | `development` (default), `preview` or `production`; non-production names get a suffix |
 | `APP_BUNDLE_ID`       | iOS bundle identifier and Android package; required for `preview` and `production`    |
 
@@ -74,6 +75,17 @@ in the iOS Keychain), so flows can run in any order. Selectors are testIDs, inde
 device language. `register.yaml` creates one account per run and the API rate-limits
 registration: run it once, never in a loop. If the iOS Strong Password sheet covers the
 password field in the simulator, turn off Settings > Passwords > AutoFill Passwords there.
+
+`accept-invitation.yaml` opens `gastroflow://invite?token=dev-invite-nina` on a closed, logged-out
+app, signs in as `nina@example.com` and joins the seeded business. The token is the fixed dev
+invitation that `seed-cli` prints; accepting it uses it up, so re-run the seed before repeating
+the flow. The app keeps a pending invitation token only in memory and in SecureStore
+(`gf.pendingInvite`) and forgets it on accept, on invalid or expired links, on an account
+mismatch and on sign-out.
+
+`set-pin.yaml` signs in as `lena@example.com`, checks the clock code `102` on the profile, sees
+`1234` rejected and saves `1357`. It changes Lena's stored PIN, so it is repeatable; the PIN is
+never kept on the device.
 
 ## Checks
 

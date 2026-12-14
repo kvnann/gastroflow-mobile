@@ -1,6 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { withFreshInstallWipe } from './fresh-install-wipe';
+import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
+import { PENDING_INVITE_KEY } from '@/features/invitations/pending-invitation';
 import { REFRESH_TOKEN_KEY, type KeyValueStorage } from './secure-token-store';
 
 const options: SecureStore.SecureStoreOptions = {
@@ -25,5 +27,5 @@ export const secureStorage: KeyValueStorage = withFreshInstallWipe(
       installMarker.create();
     },
   },
-  [REFRESH_TOKEN_KEY],
+  [REFRESH_TOKEN_KEY, LAST_CONTEXT_KEY, PENDING_INVITE_KEY],
 );

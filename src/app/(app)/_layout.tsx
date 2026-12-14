@@ -5,7 +5,7 @@ import { colors } from '@/theme';
 
 export default function AppLayout() {
   const { state } = useSession();
-  const { t } = useTranslation(['common', 'account']);
+  const { t } = useTranslation(['common', 'account', 'shifts', 'app']);
   if (state.status === 'anonymous') return <Redirect href="/login" />;
   if (state.status === 'offline') return <Redirect href="/offline" />;
   return (
@@ -18,6 +18,9 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: t('common:appName') }} />
+      <Stack.Screen name="my-shifts" options={{ title: t('shifts:myShifts.title') }} />
+      <Stack.Screen name="plan" options={{ title: t('app:shifts.plan') }} />
+      <Stack.Screen name="shift/[shiftId]" options={{ title: t('shifts:title') }} />
       <Stack.Screen name="profile" options={{ title: t('account:profile.title') }} />
       <Stack.Screen name="set-pin" options={{ title: t('account:pin.title') }} />
       <Stack.Screen name="settings" options={{ title: t('account:title') }} />

@@ -9,8 +9,33 @@
   },
   "home": {
     "archivedOnly": {
-      "title": "Deine Standorte sind archiviert",
-      "description": "Alle Standorte deiner Betriebe sind archiviert. Bitte deine Leitung, einen Standort wieder zu öffnen oder dich einem anderen zuzuordnen."
+      "title": "Ihre Standorte sind archiviert",
+      "description": "Alle Standorte Ihrer Betriebe sind archiviert. Bitten Sie Ihre Leitung, einen Standort wieder zu öffnen oder Sie einem anderen zuzuordnen."
+    },
+    "nextShifts": "Nächste Schichten",
+    "allShifts": "Alle anzeigen"
+  },
+  "day": {
+    "tomorrow": "Morgen",
+    "format": "{{weekday}}., {{day}}.{{month}}.",
+    "short": "{{day}}.{{month}}."
+  },
+  "hours": "{{value, number(maximumFractionDigits: 1)}} h",
+  "shifts": {
+    "openShift": "Offene Schicht",
+    "you": "Sie",
+    "plan": "Dienstplan",
+    "weekRange": "{{from}} – {{to}}",
+    "loadError": "Die Schichten konnten nicht geladen werden.",
+    "detail": {
+      "time": "Zeit",
+      "break": "Pause",
+      "note": "Hinweis",
+      "store": "Standort",
+      "assignee": "Zugewiesen an",
+      "date": "Datum",
+      "notFound": "Diese Schicht ist nicht verfügbar.",
+      "switching": "Der Standort dieser Schicht wird geöffnet"
     }
   }
 }

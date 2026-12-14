@@ -1,0 +1,21 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/my-shifts.yaml
+# Signs in as Lena, who is rostered in the seeded week; the plan shows Jonas's shift and two open shifts.
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: lena@example.com
+- assertVisible:
+    id: home-next-shifts
+- tapOn:
+    id: home-my-shifts
+- assertVisible:
+    id: '.*my-shift-.*'
+- back
+- tapOn:
+    id: home-plan
+- assertVisible:
+    id: plan-week
+- assertVisible: '.*Jonas.*'
+- assertVisible: 'Offene Schicht|Open shift'

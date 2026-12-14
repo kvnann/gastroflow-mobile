@@ -6,5 +6,11 @@
   "pin": {
     "progress": "{{count}} von {{total}} Ziffern eingegeben",
     "done": "Fertig"
+  },
+  "home": {
+    "archivedOnly": {
+      "title": "Deine Standorte sind archiviert",
+      "description": "Alle Standorte deiner Betriebe sind archiviert. Bitte deine Leitung, einen Standort wieder zu öffnen oder dich einem anderen zuzuordnen."
+    }
   }
 }

@@ -23,10 +23,10 @@ import { api } from '@/lib/api';
 import { text } from '@/theme';
 
 export default function SetPinScreen() {
-  const { t } = useTranslation(['account', 'errors', 'app', 'common']);
+  const { t } = useTranslation(['account', 'errors', 'app', 'common', 'home']);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { membership } = useAppContext();
+  const { membership, status } = useAppContext();
   const businessId = membership?.business.id ?? null;
   const [flow, setFlow] = useState<PinFlowState>(initialPinFlow);
   // Taps can arrive faster than a render; the ref keeps the reducer input current.
@@ -61,6 +61,27 @@ export default function SetPinScreen() {
         : null;
 
   useAnnounce(flow.step === 'done' ? t('account:pin.saved') : entering ? prompt : null);
+
+  if (status === 'ready' && membership === null) {
+    return (
+      <Screen edges={['bottom', 'left', 'right']}>
+        <Text style={text.label} accessibilityRole="header">
+          {t('home:noBusiness.title')}
+        </Text>
+        <Text style={text.body} testID="pin-no-business">
+          {t('home:noBusiness.description')}
+        </Text>
+        <Button
+          label={t('common:back')}
+          variant="secondary"
+          onPress={() => {
+            router.back();
+          }}
+          testID="pin-no-business-back"
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen edges={['bottom', 'left', 'right']}>

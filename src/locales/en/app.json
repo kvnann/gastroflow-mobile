@@ -6,5 +6,11 @@
   "pin": {
     "progress": "{{count}} of {{total}} digits entered",
     "done": "Done"
+  },
+  "home": {
+    "archivedOnly": {
+      "title": "Your stores are archived",
+      "description": "All stores of your businesses are archived. Ask your manager to reopen a store or to add you to another one."
+    }
   }
 }

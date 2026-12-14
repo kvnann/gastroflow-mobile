@@ -43,7 +43,9 @@ export function ContextSheet({
             if (stores.length === 0) return null;
             return (
               <View key={membership.business.id} style={styles.group}>
-                <Text style={text.label}>{membership.business.displayName}</Text>
+                <Text style={text.label} accessibilityRole="header">
+                  {membership.business.displayName}
+                </Text>
                 {stores.map((store) => (
                   <Button
                     key={store.id}
@@ -72,7 +74,7 @@ export function ContextSheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(16, 24, 40, 0.4)' },
+  backdrop: { flex: 1, backgroundColor: `${colors.text}66` },
   sheet: {
     maxHeight: '70%',
     backgroundColor: colors.bg,

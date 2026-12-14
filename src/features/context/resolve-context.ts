@@ -54,6 +54,14 @@ export function resolveContext(
   return null;
 }
 
+/** The user belongs to businesses, but none of them has an active store left. */
+export function hasOnlyArchivedStores(memberships: readonly Membership[]): boolean {
+  return (
+    memberships.length > 0 &&
+    memberships.every((membership) => membership.stores.every((store) => store.status !== 'active'))
+  );
+}
+
 /** Keys that belong to the user or to an invitation link, not to the selected business. */
 const UNSCOPED_ROOTS: readonly unknown[] = ['me', 'invitations'];
 

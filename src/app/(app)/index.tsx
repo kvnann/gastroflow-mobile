@@ -5,17 +5,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { useAppContext } from '@/features/context/context-provider';
+import { hasOnlyArchivedStores } from '@/features/context/resolve-context';
 import { ContextSheet } from '@/features/context/context-sheet';
 import { useSession } from '@/features/session/use-session';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
 
 export default function HomeScreen() {
-  const { t } = useTranslation(['home', 'nav', 'stores', 'common', 'account']);
+  const { t } = useTranslation(['home', 'nav', 'stores', 'common', 'account', 'app']);
   const { state } = useSession();
   const router = useRouter();
   const { status, memberships, membership, storeId, select, retry } = useAppContext();
   const [sheetOpen, setSheetOpen] = useState(false);
   const firstName = state.status === 'authenticated' ? state.me.firstName : '';
+  const archivedOnly = hasOnlyArchivedStores(memberships);
   const store = membership?.stores.find((candidate) => candidate.id === storeId);
 
   return (
@@ -46,12 +48,20 @@ export default function HomeScreen() {
           {t('home:empty')}
         </Text>
       ) : null}
-      {status === 'ready' && !membership ? (
+      {status === 'ready' && !membership && !archivedOnly ? (
         <View style={styles.notice} testID="home-no-business">
           <Text style={text.label} accessibilityRole="header">
             {t('home:noBusiness.title')}
           </Text>
           <Text style={text.body}>{t('home:noBusiness.description')}</Text>
+        </View>
+      ) : null}
+      {status === 'ready' && !membership && archivedOnly ? (
+        <View style={styles.notice} testID="home-archived-only">
+          <Text style={text.label} accessibilityRole="header">
+            {t('app:home.archivedOnly.title')}
+          </Text>
+          <Text style={text.body}>{t('app:home.archivedOnly.description')}</Text>
         </View>
       ) : null}
       {status === 'error' ? (

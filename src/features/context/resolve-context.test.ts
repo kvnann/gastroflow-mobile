@@ -2,6 +2,7 @@ import type { Membership } from '@kvnann/gastroflow-contracts';
 import { describe, expect, test } from 'vitest';
 import {
   isContextScopedQuery,
+  hasOnlyArchivedStores,
   isStaleBusinessQuery,
   parseLastContext,
   resolveContext,
@@ -133,5 +134,38 @@ describe('isStaleBusinessQuery', () => {
   test('keeps user-level and invitation queries', () => {
     expect(isStaleBusinessQuery(['me', 'memberships'], 'a', 'b')).toBe(false);
     expect(isStaleBusinessQuery(['invitations', 'preview', 't'], 'a', 'b')).toBe(false);
+  });
+});
+
+describe('hasOnlyArchivedStores', () => {
+  test('is true when every store of every business is archived', () => {
+    expect(hasOnlyArchivedStores([m({ biz: 'b1', stores: [], archived: ['s1'] })])).toBe(true);
+  });
+
+  test('is false without memberships or with an active store', () => {
+    expect(hasOnlyArchivedStores([])).toBe(false);
+    expect(
+      hasOnlyArchivedStores([
+        m({ biz: 'b1', stores: [], archived: ['s1'] }),
+        m({ biz: 'b2', stores: ['s2'] }),
+      ]),
+    ).toBe(false);
+  });
+});
+
+describe('shift query keys', () => {
+  test('switching business drops shift queries', () => {
+    expect(isStaleBusinessQuery(['b1', 's1', 'shifts', { from: 'x', to: 'y' }], 'b1', 'b2')).toBe(
+      true,
+    );
+    expect(isStaleBusinessQuery(['b1', 'me', 'shifts', { from: 'x', to: 'y' }], 'b1', 'b2')).toBe(
+      true,
+    );
+  });
+
+  test('keeps shift queries of the business that became current', () => {
+    expect(isStaleBusinessQuery(['b2', 's1', 'shifts', { from: 'x', to: 'y' }], 'b1', 'b2')).toBe(
+      false,
+    );
   });
 });

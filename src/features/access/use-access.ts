@@ -27,6 +27,9 @@ const noAccess: StoreActor = { isOwner: false, role: null, grants: {} };
 export interface Access {
   /** False until the permissions of the current store are known; until then nothing is granted. */
   ready: boolean;
+  /** True when the permissions could not be loaded; `retry` loads them again. */
+  failed: boolean;
+  retry: () => void;
   can(section: Section, level: 'view' | 'edit'): boolean;
 }
 
@@ -34,10 +37,15 @@ export interface Access {
 export function useAccess(): Access {
   const { membership, storeId } = useAppContext();
   const businessId = membership?.business.id ?? null;
-  const { data } = useQuery({
+  const { data, isError, refetch } = useQuery({
     ...myPermissionsQuery(businessId ?? '', storeId ?? ''),
     enabled: businessId !== null && storeId !== null,
   });
   const actor = data ? toActor(data) : noAccess;
-  return { ready: data !== undefined, can: (section, level) => hasAccess(actor, section, level) };
+  return {
+    ready: data !== undefined,
+    failed: isError && data === undefined,
+    retry: () => void refetch(),
+    can: (section, level) => hasAccess(actor, section, level),
+  };
 }

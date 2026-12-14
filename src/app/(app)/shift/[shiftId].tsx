@@ -1,11 +1,13 @@
 import { ApiError } from '@kvnann/gastroflow-contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { ClaimBanner } from '@/features/claims/claim-banner';
+import type { ClaimOutcome } from '@/features/claims/claim-state';
 import { ClaimControl } from '@/features/claims/open-shift-card';
 import { openShiftsQuery } from '@/features/claims/use-claims';
 import { errorMessage } from '@/features/auth/auth-errors';
@@ -96,6 +98,7 @@ export default function ShiftDetailScreen() {
     }
   }, [status, targetBusinessId, targetStoreId, select]);
 
+  const [outcome, setOutcome] = useState<ClaimOutcome | null>(null);
   const { memberId, today } = useStoreToday();
   const businessId = current?.businessId ?? null;
   const storeId = current?.storeId ?? null;
@@ -181,8 +184,10 @@ export default function ShiftDetailScreen() {
           businessId={businessId}
           storeId={storeId}
           testID="shift-claim"
+          onOutcome={setOutcome}
         />
       ) : null}
+      <ClaimBanner outcome={outcome} />
     </Screen>
   );
 }

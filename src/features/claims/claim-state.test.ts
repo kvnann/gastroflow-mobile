@@ -1,7 +1,14 @@
 import { ApiError, type OpenShift } from '@kvnann/gastroflow-contracts';
 import type { LaborViolation } from '@kvnann/gastroflow-domain';
 import { describe, expect, test } from 'vitest';
-import { claimButtonState, claimErrorKey, claimViolations } from './claim-state';
+import {
+  claimButtonState,
+  claimErrorKey,
+  claimFailure,
+  claimSuccess,
+  claimViolations,
+  withdrawSuccess,
+} from './claim-state';
 
 const overlap: LaborViolation = {
   code: 'OVERLAP',
@@ -106,5 +113,35 @@ describe('claimViolations', () => {
     expect(claimViolations(apiError('LABOR_RULE_VIOLATION', [overlap]))).toEqual([overlap]);
     expect(claimViolations(apiError('LABOR_RULE_VIOLATION', 'x'))).toEqual([]);
     expect(claimViolations(apiError('SHIFT_ALREADY_TAKEN', [overlap]))).toEqual([]);
+  });
+});
+
+describe('claim outcomes', () => {
+  test('success text follows the claim mode', () => {
+    expect(claimSuccess('instant').messageKey).toBe('shifts:openShifts.claimed');
+    expect(claimSuccess('approval').messageKey).toBe('shifts:openShifts.requested');
+    expect(withdrawSuccess().kind).toBe('success');
+  });
+
+  test('a lost race becomes an error outcome that does not depend on the card', () => {
+    expect(claimFailure(apiError('SHIFT_ALREADY_TAKEN'))).toEqual({
+      kind: 'error',
+      messageKey: 'errors:SHIFT_ALREADY_TAKEN',
+      violations: [],
+    });
+  });
+
+  test('rule violations travel with the outcome', () => {
+    expect(claimFailure(apiError('LABOR_RULE_VIOLATION', [overlap])).violations).toEqual([overlap]);
+  });
+});
+
+describe('blocked without blockers', () => {
+  test('owners get the blocked state with no blocker, so the UI explains instead of offering a button', () => {
+    expect(claimButtonState(open({ claimable: false }), 'instant')).toEqual({
+      kind: 'blocked',
+      label: 'app:claims.blocked',
+      blockers: [],
+    });
   });
 });

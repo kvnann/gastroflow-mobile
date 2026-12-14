@@ -24,12 +24,14 @@ const REASON_MAX = 200;
 function ClaimRow({
   claim,
   busy,
+  locked,
   error,
   onApprove,
   onReject,
 }: {
   claim: ShiftClaim;
   busy: boolean;
+  locked: boolean;
   error: unknown;
   onApprove: () => void;
   onReject: () => void;
@@ -58,13 +60,14 @@ function ClaimRow({
       <Button
         label={t('shifts:claims.approve')}
         loading={busy}
+        disabled={locked}
         onPress={onApprove}
         testID={`claim-${claim.id}-approve`}
       />
       <Button
         label={t('shifts:claims.reject')}
         variant="secondary"
-        disabled={busy}
+        disabled={busy || locked}
         onPress={onReject}
         testID={`claim-${claim.id}-reject`}
       />
@@ -116,6 +119,7 @@ function ClaimsList({ businessId, storeId }: { businessId: string; storeId: stri
             key={claim.id}
             claim={claim}
             busy={approve.isPending && approve.variables === claim.id}
+            locked={approve.isPending}
             error={approve.variables === claim.id ? approve.error : null}
             onApprove={() => {
               approve.mutate(claim.id);
@@ -176,9 +180,18 @@ function ClaimsList({ businessId, storeId }: { businessId: string; storeId: stri
 /** Pending shift requests for managers with `shifts: edit`; everyone else gets the not-found page. */
 export default function ClaimsScreen() {
   const { membership, storeId } = useAppContext();
+  const { t } = useTranslation(['common', 'errors']);
   const access = useAccess();
   const businessId = membership?.business.id ?? null;
   if (businessId === null || storeId === null) return <NotFoundScreen />;
+  if (access.failed) {
+    return (
+      <Screen edges={['bottom', 'left', 'right']}>
+        <Text style={text.error}>{t('errors:INTERNAL')}</Text>
+        <Button label={t('common:retry')} variant="secondary" onPress={access.retry} />
+      </Screen>
+    );
+  }
   if (!access.ready) {
     return (
       <Screen edges={['bottom', 'left', 'right']}>

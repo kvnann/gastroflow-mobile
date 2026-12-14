@@ -44,6 +44,7 @@
     "yours": "Yours",
     "blocked": "Not available",
     "confirmTitle": "Take this shift?",
-    "confirmRequestTitle": "Request this shift?"
+    "confirmRequestTitle": "Request this shift?",
+    "withdrawn": "Your request has been withdrawn."
   }
 }

@@ -62,3 +62,29 @@ export function claimErrorKey(error: unknown): string {
   }
   return `errors:${errorCode(error)}`;
 }
+
+export interface ClaimOutcome {
+  kind: 'success' | 'error';
+  /** i18n key, namespace-prefixed. */
+  messageKey: string;
+  violations: LaborViolation[];
+}
+
+/** Feedback after a claim succeeded: instantly taken or request sent. */
+export function claimSuccess(mode: ClaimMode): ClaimOutcome {
+  return {
+    kind: 'success',
+    messageKey: mode === 'instant' ? 'shifts:openShifts.claimed' : 'shifts:openShifts.requested',
+    violations: [],
+  };
+}
+
+/** Feedback after a withdrawn request. */
+export function withdrawSuccess(): ClaimOutcome {
+  return { kind: 'success', messageKey: 'app:claims.withdrawn', violations: [] };
+}
+
+/** Feedback for a failed claim or withdraw, with the rule violations the server named. */
+export function claimFailure(error: unknown): ClaimOutcome {
+  return { kind: 'error', messageKey: claimErrorKey(error), violations: claimViolations(error) };
+}

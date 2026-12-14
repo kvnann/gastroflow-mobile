@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
-import { ErrorText } from '@/components/error-text';
 import {
   formatDayHeading,
   formatHours,
@@ -15,7 +14,13 @@ import {
 import { formatViolation } from '@/features/shifts/violations';
 import { useLocale } from '@/lib/use-locale';
 import { colors, radius, space, text } from '@/theme';
-import { claimButtonState, claimErrorKey, claimViolations } from './claim-state';
+import {
+  claimButtonState,
+  claimFailure,
+  claimSuccess,
+  withdrawSuccess,
+  type ClaimOutcome,
+} from './claim-state';
 import { useClaimActions } from './use-claims';
 
 interface ClaimControlProps {
@@ -24,17 +29,24 @@ interface ClaimControlProps {
   businessId: string;
   storeId: string;
   testID: string;
+  /** Reports the result to the screen; the card itself may vanish once the list refreshes. */
+  onOutcome: (outcome: ClaimOutcome) => void;
 }
 
 /** Claim, requested (with withdraw), taken or blocked: the one control of an open shift. */
-export function ClaimControl({ item, claimMode, businessId, storeId, testID }: ClaimControlProps) {
+export function ClaimControl({
+  item,
+  claimMode,
+  businessId,
+  storeId,
+  testID,
+  onOutcome,
+}: ClaimControlProps) {
   const { t } = useTranslation(['shifts', 'app', 'errors', 'common']);
   const locale = useLocale();
   const { claim, withdraw } = useClaimActions(businessId, storeId);
   const [confirming, setConfirming] = useState(false);
   const state = claimButtonState(item, claimMode);
-  const failure = claim.error ?? withdraw.error;
-  const violations = claimViolations(failure);
 
   return (
     <View style={styles.control}>
@@ -54,10 +66,9 @@ export function ClaimControl({ item, claimMode, businessId, storeId, testID }: C
           {t(state.label)}
         </Text>
       ) : null}
-      {state.kind === 'claim' || state.kind === 'blocked' ? (
+      {state.kind === 'claim' ? (
         <Button
-          label={t(state.kind === 'blocked' ? 'shifts:claims.claim' : state.label)}
-          disabled={state.kind === 'blocked'}
+          label={t(state.label)}
           onPress={() => {
             claim.reset();
             setConfirming(true);
@@ -75,22 +86,20 @@ export function ClaimControl({ item, claimMode, businessId, storeId, testID }: C
             variant="secondary"
             loading={withdraw.isPending}
             onPress={() => {
-              if (item.myClaim) withdraw.mutate(item.myClaim.id);
+              if (!item.myClaim) return;
+              withdraw.mutate(item.myClaim.id, {
+                onSuccess: () => {
+                  onOutcome(withdrawSuccess());
+                },
+                onError: (error) => {
+                  onOutcome(claimFailure(error));
+                },
+              });
             }}
             testID={`${testID}-withdraw`}
           />
         </>
       ) : null}
-      {!confirming && failure ? (
-        <ErrorText message={t(claimErrorKey(failure))} testID={`${testID}-error`} />
-      ) : null}
-      {!confirming
-        ? violations.map((violation, index) => (
-            <Text key={violation.code + String(index)} style={text.muted}>
-              {formatViolation(t, violation, locale)}
-            </Text>
-          ))
-        : null}
       <Modal
         visible={confirming}
         transparent
@@ -127,15 +136,6 @@ export function ClaimControl({ item, claimMode, businessId, storeId, testID }: C
                 : 'shifts:openShifts.approvalHint',
             )}
           </Text>
-          <ErrorText
-            message={claim.error ? t(claimErrorKey(claim.error)) : null}
-            testID="claim-sheet-error"
-          />
-          {violations.map((violation, index) => (
-            <Text key={violation.code + String(index)} style={text.muted}>
-              {formatViolation(t, violation, locale)}
-            </Text>
-          ))}
           <Button
             label={t(claimMode === 'instant' ? 'shifts:claims.claim' : 'shifts:claims.request')}
             loading={claim.isPending}
@@ -143,6 +143,11 @@ export function ClaimControl({ item, claimMode, businessId, storeId, testID }: C
               claim.mutate(item.shift.id, {
                 onSuccess: () => {
                   setConfirming(false);
+                  onOutcome(claimSuccess(claimMode));
+                },
+                onError: (error) => {
+                  setConfirming(false);
+                  onOutcome(claimFailure(error));
                 },
               });
             }}

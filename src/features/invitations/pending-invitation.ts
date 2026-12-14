@@ -26,6 +26,8 @@ export interface PendingInvitation {
  */
 export function createPendingInvitation(storage: KeyValueStorage): PendingInvitation {
   let memory: string | null = null;
+  // A stored value whose delete failed in take(); it was handed out already and must not return.
+  let consumed: string | null = null;
   // Operations run in call order so a clear cannot be overtaken by an earlier save.
   let queue: Promise<unknown> = Promise.resolve();
 
@@ -40,6 +42,7 @@ export function createPendingInvitation(storage: KeyValueStorage): PendingInvita
       const valid = parseInviteToken(token);
       if (valid === null) return Promise.resolve();
       memory = valid;
+      consumed = null;
       return enqueue(async () => {
         try {
           await storage.setItemAsync(PENDING_INVITE_KEY, valid);
@@ -55,11 +58,15 @@ export function createPendingInvitation(storage: KeyValueStorage): PendingInvita
         let stored: string | null = null;
         try {
           stored = await storage.getItemAsync(PENDING_INVITE_KEY);
+          if (stored !== null && stored === consumed) stored = null;
           await storage.deleteItemAsync(PENDING_INVITE_KEY);
         } catch {
-          // An unreadable entry is treated as none.
+          // An unreadable entry is treated as none; a stuck one is remembered as handed out.
+          if (stored !== null) consumed = stored;
         }
-        return inMemory ?? parseInviteToken(stored);
+        const token = inMemory ?? parseInviteToken(stored);
+        if (token !== null) consumed = token;
+        return token;
       });
     },
     clear() {

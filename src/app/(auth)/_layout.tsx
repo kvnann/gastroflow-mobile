@@ -23,6 +23,19 @@ function AfterSignIn() {
 
 export default function AuthLayout() {
   const { state } = useSession();
+  const signedIn = useRef(false);
+  const authenticated = state.status === 'authenticated';
+  useEffect(() => {
+    signedIn.current = authenticated;
+  }, [authenticated]);
+  useEffect(
+    () => () => {
+      // Leaving the sign-in screens without signing in abandons the invitation; another account
+      // signing in later must not be sent to it.
+      if (!signedIn.current) void pendingInvitation.clear();
+    },
+    [],
+  );
   if (state.status === 'authenticated') return <AfterSignIn />;
   // A stored session that could not be verified is kept, so offline must not look like logged out.
   if (state.status === 'offline') return <Redirect href="/offline" />;

@@ -96,6 +96,19 @@ describe('pendingInvitation', () => {
   });
 });
 
+test('a failing delete does not let take hand the token out twice', async () => {
+  const { storage } = fakeStorage();
+  const pending = createPendingInvitation({
+    ...storage,
+    deleteItemAsync: () => Promise.reject(new Error('keychain')),
+  });
+  await pending.save('abc123');
+  expect(await pending.take()).toBe('abc123');
+  expect(await pending.take()).toBeNull();
+  await pending.save('abc123');
+  expect(await pending.take()).toBe('abc123');
+});
+
 describe('parseInviteToken', () => {
   test.each([
     ['abc123', 'abc123'],

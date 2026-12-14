@@ -10,6 +10,7 @@ import { Screen } from '@/components/screen';
 import { errorMessage } from '@/features/auth/auth-errors';
 import { AppContextProvider, useAppContext } from '@/features/context/context-provider';
 import { membershipsQuery } from '@/features/context/use-memberships';
+import { finishJoin } from '@/features/invitations/finish-join';
 import { parseInviteToken } from '@/features/invitations/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
@@ -85,11 +86,17 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
     },
     onSuccess: async (joined) => {
       await pendingInvitation.clear();
-      // The context is resolved against the memberships, so they must include the new business first.
-      await queryClient.query({ ...membershipsQuery, staleTime: 0 });
       const store = joined.stores.find((candidate) => candidate.status === 'active');
-      if (store) await select(joined.business.id, store.id);
-      router.replace('/');
+      await finishJoin({
+        // The context is resolved against the memberships, so they must include the new business first.
+        refresh: () => queryClient.query({ ...membershipsQuery, staleTime: 0 }),
+        select: async () => {
+          if (store) await select(joined.business.id, store.id);
+        },
+        goHome: () => {
+          router.replace('/');
+        },
+      });
     },
   });
 
@@ -131,10 +138,21 @@ function Accept({ token, preview }: { token: string; preview: InvitationPreview 
         label={t('invitations:accept.action')}
         loading={accept.isPending}
         onPress={() => {
+          if (accept.isPending) return;
           accept.mutate();
         }}
         testID="invite-join"
       />
+      {accept.isError ? (
+        <Button
+          label={t('app:invite.continue')}
+          variant="link"
+          onPress={() => {
+            router.replace('/');
+          }}
+          testID="invite-continue"
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -187,9 +205,9 @@ export default function InviteScreen() {
   });
 
   const terminal =
-    token === null ||
-    (preview.isError && (isNotValid(preview.error) || isExpiredError(preview.error))) ||
-    preview.data?.expired === true;
+    token !== null &&
+    ((preview.isError && (isNotValid(preview.error) || isExpiredError(preview.error))) ||
+      preview.data?.expired === true);
   useEffect(() => {
     // A token that can never succeed must not send the next sign-in back here.
     if (terminal) void pendingInvitation.clear();

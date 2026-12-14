@@ -126,18 +126,19 @@ export default function PlanScreen() {
       }
       renderItem={(shift) => {
         const own = memberId !== null && shift.assigneeMemberId === memberId;
-        const open = shift.assigneeMemberId === null;
+        const open = shift.assigneeMemberId === null && shift.published;
         const tone: ShiftTone = own ? 'own' : open ? 'open' : 'default';
         const title = own
           ? t('app:shifts.you')
-          : open
+          : shift.assigneeMemberId === null
             ? t('app:shifts.openShift')
-            : (names.get(shift.assigneeMemberId ?? '') ?? '');
+            : (names.get(shift.assigneeMemberId) ?? '');
         return (
           <ShiftRow
             shift={shift}
             title={title}
             tone={tone}
+            draftLabel={shift.published ? undefined : t('shifts:grid.draft')}
             testID={`plan-shift-${shift.id}`}
             onPress={() => {
               router.push({

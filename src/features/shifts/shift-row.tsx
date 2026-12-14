@@ -10,19 +10,28 @@ interface ShiftRowProps {
   /** What the row is about: the store (own shifts) or the person (store plan). */
   title: string;
   tone?: ShiftTone;
+  /** Text of the tag marking a shift workers cannot see yet; omitted for published shifts. */
+  draftLabel?: string | undefined;
   onPress: () => void;
   testID?: string;
 }
 
 /** One shift in a day section: times and duration, plus who or where. */
-export function ShiftRow({ shift, title, tone = 'default', onPress, testID }: ShiftRowProps) {
+export function ShiftRow({
+  shift,
+  title,
+  tone = 'default',
+  draftLabel,
+  onPress,
+  testID,
+}: ShiftRowProps) {
   const locale = useLocale();
   const times = formatShiftTimes(shift);
   const hours = formatHours(shiftMinutes(shift), locale);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${times}, ${hours}, ${title}`}
+      accessibilityLabel={`${times}, ${hours}, ${title}${draftLabel === undefined ? '' : `, ${draftLabel}`}`}
       onPress={onPress}
       testID={testID}
       style={[styles.row, tone === 'own' && styles.own, tone === 'open' && styles.open]}
@@ -30,6 +39,11 @@ export function ShiftRow({ shift, title, tone = 'default', onPress, testID }: Sh
       <View style={styles.main}>
         <Text style={tone === 'own' ? text.title : text.label}>{times}</Text>
         <Text style={text.body}>{title}</Text>
+        {draftLabel === undefined ? null : (
+          <Text style={text.muted} testID={testID === undefined ? undefined : `${testID}-draft`}>
+            {draftLabel}
+          </Text>
+        )}
       </View>
       <Text style={text.muted}>{hours}</Text>
     </Pressable>

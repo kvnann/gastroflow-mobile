@@ -20,6 +20,8 @@ export default function AppLayout() {
       <Stack.Screen name="index" options={{ title: t('common:appName') }} />
       <Stack.Screen name="my-shifts" options={{ title: t('shifts:myShifts.title') }} />
       <Stack.Screen name="plan" options={{ title: t('app:shifts.plan') }} />
+      <Stack.Screen name="open-shifts" options={{ title: t('shifts:openShifts.title') }} />
+      <Stack.Screen name="claims" options={{ title: t('shifts:claims.title') }} />
       <Stack.Screen name="shift/[shiftId]" options={{ title: t('shifts:title') }} />
       <Stack.Screen name="profile" options={{ title: t('account:profile.title') }} />
       <Stack.Screen name="set-pin" options={{ title: t('account:pin.title') }} />

@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { useAccess } from '@/features/access/use-access';
+import { claimsQuery, openShiftRange, openShiftsQuery } from '@/features/claims/use-claims';
 import { useAppContext } from '@/features/context/context-provider';
 import { hasOnlyArchivedStores } from '@/features/context/resolve-context';
 import { ContextSheet } from '@/features/context/context-sheet';
@@ -35,6 +37,16 @@ export default function HomeScreen() {
       today === undefined ? { from: '', to: '' } : { from: today, to: addDays(today, 13) },
     ),
     enabled: businessId !== null && today !== undefined,
+  });
+  const access = useAccess();
+  const canApprove = access.can('shifts', 'edit');
+  const openShifts = useQuery({
+    ...openShiftsQuery(businessId ?? '', storeId ?? '', openShiftRange(today ?? '1970-01-01')),
+    enabled: businessId !== null && storeId !== null && today !== undefined,
+  });
+  const pendingClaims = useQuery({
+    ...claimsQuery(businessId ?? '', storeId ?? '', 'pending'),
+    enabled: businessId !== null && storeId !== null && canApprove,
   });
   const upcoming = useMemo(() => (nextShifts.data ?? []).slice(0, NEXT_SHIFTS), [nextShifts.data]);
   const archivedOnly = hasOnlyArchivedStores(memberships);
@@ -114,6 +126,24 @@ export default function HomeScreen() {
             }}
             testID="home-plan"
           />
+          <Button
+            label={t('app:home.openShifts', { count: openShifts.data?.items.length ?? 0 })}
+            variant="secondary"
+            onPress={() => {
+              router.push('/open-shifts');
+            }}
+            testID="home-open-shifts"
+          />
+          {canApprove ? (
+            <Button
+              label={t('app:home.claims', { count: pendingClaims.data?.length ?? 0 })}
+              variant="secondary"
+              onPress={() => {
+                router.push('/claims');
+              }}
+              testID="home-claims"
+            />
+          ) : null}
         </>
       ) : null}
       {status === 'ready' && !membership && !archivedOnly ? (

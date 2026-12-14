@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
+import { ClaimControl } from '@/features/claims/open-shift-card';
+import { openShiftsQuery } from '@/features/claims/use-claims';
 import { errorMessage } from '@/features/auth/auth-errors';
 import { useAppContext } from '@/features/context/context-provider';
 import { planContextSwitch } from '@/features/context/resolve-context';
@@ -110,6 +112,12 @@ export default function ShiftDetailScreen() {
     enabled: ready && shift.isSuccess && needsRoster,
   });
 
+  const isOpen = shift.data?.assigneeMemberId === null && shift.data.published;
+  const openShifts = useQuery({
+    ...openShiftsQuery(businessId ?? '', storeId ?? '', { from: date, to: date }),
+    enabled: ready && isOpen && businessId !== null && storeId !== null,
+  });
+
   if (status === 'loading' || status === 'error') return <Loading />;
   if (plan.kind === 'unavailable' || shiftId === undefined || membership === null) {
     return <Unavailable message={t('app:shifts.detail.notFound')} />;
@@ -138,6 +146,8 @@ export default function ShiftDetailScreen() {
           ? `${person.firstName} ${person.lastName}`
           : '…';
 
+  const openItem = openShifts.data?.items.find((entry) => entry.shift.id === data.id);
+
   return (
     <Screen edges={['bottom', 'left', 'right']}>
       <Text style={text.title} accessibilityRole="header" testID="shift-date">
@@ -164,6 +174,15 @@ export default function ShiftDetailScreen() {
           />
         ) : null}
       </View>
+      {openItem && businessId !== null && storeId !== null && openShifts.data ? (
+        <ClaimControl
+          item={openItem}
+          claimMode={openShifts.data.claimMode}
+          businessId={businessId}
+          storeId={storeId}
+          testID="shift-claim"
+        />
+      ) : null}
     </Screen>
   );
 }

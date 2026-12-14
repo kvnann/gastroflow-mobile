@@ -13,7 +13,9 @@
       "description": "Alle Standorte Ihrer Betriebe sind archiviert. Bitten Sie Ihre Leitung, einen Standort wieder zu öffnen oder Sie einem anderen zuzuordnen."
     },
     "nextShifts": "Nächste Schichten",
-    "allShifts": "Alle anzeigen"
+    "allShifts": "Alle anzeigen",
+    "openShifts": "Offene Schichten ({{count}})",
+    "claims": "Schichtanfragen ({{count}})"
   },
   "day": {
     "tomorrow": "Morgen",
@@ -37,5 +39,11 @@
       "notFound": "Diese Schicht ist nicht verfügbar.",
       "switching": "Der Standort dieser Schicht wird geöffnet"
     }
+  },
+  "claims": {
+    "yours": "Deine Schicht",
+    "blocked": "Nicht verfügbar",
+    "confirmTitle": "Schicht übernehmen?",
+    "confirmRequestTitle": "Schicht anfragen?"
   }
 }

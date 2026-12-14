@@ -13,7 +13,9 @@
       "description": "All stores of your businesses are archived. Ask your manager to reopen a store or to add you to another one."
     },
     "nextShifts": "Next shifts",
-    "allShifts": "Show all"
+    "allShifts": "Show all",
+    "openShifts": "Open shifts ({{count}})",
+    "claims": "Shift requests ({{count}})"
   },
   "day": {
     "tomorrow": "Tomorrow",
@@ -37,5 +39,11 @@
       "notFound": "This shift is not available.",
       "switching": "Opening the store of this shift"
     }
+  },
+  "claims": {
+    "yours": "Yours",
+    "blocked": "Not available",
+    "confirmTitle": "Take this shift?",
+    "confirmRequestTitle": "Request this shift?"
   }
 }

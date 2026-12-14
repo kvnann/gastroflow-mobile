@@ -4,3 +4,4 @@ flows:
   - register.yaml
   - switch-context.yaml
   - accept-invitation.yaml
+  - set-pin.yaml

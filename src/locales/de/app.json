@@ -2,5 +2,9 @@
   "reconnecting": "Verbindung wird wiederhergestellt …",
   "invite": {
     "continue": "Weiter"
+  },
+  "pin": {
+    "progress": "{{count}} von {{total}} Ziffern eingegeben",
+    "done": "Fertig"
   }
 }

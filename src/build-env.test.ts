@@ -12,6 +12,19 @@ describe('parseBuildEnv', () => {
     });
   });
 
+  it('keeps the web url optional and normalises it to an origin', () => {
+    expect(parseBuildEnv(base)).not.toHaveProperty('webUrl');
+    expect(parseBuildEnv({ ...base, EXPO_PUBLIC_WEB_URL: 'https://app.example.com/' }).webUrl).toBe(
+      'https://app.example.com',
+    );
+    expect(() => parseBuildEnv({ ...base, EXPO_PUBLIC_WEB_URL: 'app.example.com' })).toThrow(
+      /EXPO_PUBLIC_WEB_URL/,
+    );
+    expect(() =>
+      parseBuildEnv({ ...base, EXPO_PUBLIC_WEB_URL: 'https://app.example.com/login' }),
+    ).toThrow(/EXPO_PUBLIC_WEB_URL/);
+  });
+
   it('requires the api url even when empty', () => {
     expect(() => parseBuildEnv({ EXPO_PUBLIC_API_URL: '' })).toThrow(/EXPO_PUBLIC_API_URL/);
     expect(() => parseBuildEnv({})).toThrow(/EXPO_PUBLIC_API_URL/);

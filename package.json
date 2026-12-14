@@ -19,6 +19,7 @@
   "prettier": "@kvnann/gastroflow-config/prettier",
   "dependencies": {
     "@kvnann/gastroflow-contracts": "0.5.0",
+    "@kvnann/gastroflow-domain": "0.5.0",
     "@kvnann/gastroflow-i18n": "0.5.0",
     "@kvnann/gastroflow-ui-tokens": "0.5.0",
     "@react-native/metro-config": "0.88.2",

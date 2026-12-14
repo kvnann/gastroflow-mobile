@@ -10,7 +10,7 @@ import { useSession } from '@/features/session/use-session';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
 
 export default function HomeScreen() {
-  const { t } = useTranslation(['home', 'nav', 'stores', 'common']);
+  const { t } = useTranslation(['home', 'nav', 'stores', 'common', 'account']);
   const { state } = useSession();
   const router = useRouter();
   const { status, memberships, membership, storeId, select, retry } = useAppContext();
@@ -60,6 +60,14 @@ export default function HomeScreen() {
           <Button label={t('common:retry')} variant="secondary" onPress={retry} />
         </View>
       ) : null}
+      <Button
+        label={t('account:profile.title')}
+        variant="secondary"
+        onPress={() => {
+          router.push('/profile');
+        }}
+        testID="home-profile"
+      />
       <Button
         label={t('nav:account')}
         variant="secondary"

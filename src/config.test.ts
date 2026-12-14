@@ -22,6 +22,15 @@ describe('parseConfig', () => {
     );
   });
 
+  it('accepts an optional web url and rejects a malformed one', () => {
+    const base = { apiUrl: 'http://localhost:3000', variant: 'development' };
+    expect(parseConfig({ ...base, webUrl: 'https://app.example.com' }).webUrl).toBe(
+      'https://app.example.com',
+    );
+    expect(parseConfig(base).webUrl).toBeUndefined();
+    expect(() => parseConfig({ ...base, webUrl: 'nope' })).toThrow(/webUrl/);
+  });
+
   it('rejects a path, credentials or non-http scheme', () => {
     for (const apiUrl of ['http://localhost:3000/api', 'ftp://localhost', 'http://a:b@localhost']) {
       expect(() => parseConfig({ apiUrl, variant: 'development' })).toThrow(/apiUrl/);

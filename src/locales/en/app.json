@@ -2,5 +2,9 @@
   "reconnecting": "Reconnecting…",
   "invite": {
     "continue": "Continue"
+  },
+  "pin": {
+    "progress": "{{count}} of {{total}} digits entered",
+    "done": "Done"
   }
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAnnounce } from './use-announce';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
 
 interface PinPadProps {
@@ -20,12 +21,16 @@ const rows = [
 /** Numeric keypad with masked entry: the digits are never rendered or announced, only their count. */
 export function PinPad({ length, total, disabled = false, onDigit, onDelete }: PinPadProps) {
   const { t } = useTranslation(['account', 'app']);
+  const progress = t('app:pin.progress', { count: length, total });
+  // An empty pad is silent: after the last digit the step prompt is announced instead.
+  useAnnounce(length > 0 ? progress : null);
   return (
     <View style={styles.pad}>
       <View
         style={styles.dots}
         accessible
-        accessibilityLabel={t('app:pin.progress', { count: length, total })}
+        accessibilityLabel={progress}
+        accessibilityLiveRegion="polite"
         testID="pin-dots"
       >
         {Array.from({ length: total }, (_, index) => (

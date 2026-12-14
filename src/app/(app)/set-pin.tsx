@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { PinPad } from '@/components/pin-pad';
 import { Screen } from '@/components/screen';
+import { useAnnounce } from '@/components/use-announce';
 import { errorCode } from '@/features/auth/auth-errors';
 import { useAppContext } from '@/features/context/context-provider';
 import { membershipsQuery } from '@/features/context/use-memberships';
@@ -59,11 +60,18 @@ export default function SetPinScreen() {
         ? t('account:pin.mismatch')
         : null;
 
+  useAnnounce(flow.step === 'done' ? t('account:pin.saved') : entering ? prompt : null);
+
   return (
     <Screen edges={['bottom', 'left', 'right']}>
       {entering || flow.step === 'submitting' ? (
         <>
-          <Text style={text.body} accessibilityRole="header" testID="pin-prompt">
+          <Text
+            style={text.body}
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+            testID="pin-prompt"
+          >
             {prompt}
           </Text>
           <ErrorText message={notice} testID="pin-error" />
@@ -82,7 +90,12 @@ export default function SetPinScreen() {
       ) : null}
       {flow.step === 'done' ? (
         <>
-          <Text style={text.body} accessibilityRole="header" testID="pin-saved">
+          <Text
+            style={text.body}
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+            testID="pin-saved"
+          >
             {t('account:pin.saved')}
           </Text>
           <Button

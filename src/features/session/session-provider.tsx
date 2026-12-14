@@ -4,6 +4,7 @@ import { getLocales } from 'expo-localization';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
+import { pendingInvitation } from '@/lib/pending-invitation';
 import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
@@ -63,7 +64,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       signIn: (tokens) => controller.signIn(tokens),
-      signOut: () => controller.signOut(),
+      signOut: async () => {
+        // A link meant for the previous account must not surface after the next sign-in.
+        await pendingInvitation.clear();
+        await controller.signOut();
+      },
       retry: () => controller.retry(),
       applyMe: (me) => controller.applyMe(me),
       dismissExpiredNotice: () => {

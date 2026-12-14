@@ -75,6 +75,13 @@ device language. `register.yaml` creates one account per run and the API rate-li
 registration: run it once, never in a loop. If the iOS Strong Password sheet covers the
 password field in the simulator, turn off Settings > Passwords > AutoFill Passwords there.
 
+`accept-invitation.yaml` opens `gastroflow://invite?token=dev-invite-nina` on a closed, logged-out
+app, signs in as `nina@example.com` and joins the seeded business. The token is the fixed dev
+invitation that `seed-cli` prints; accepting it uses it up, so re-run the seed before repeating
+the flow. The app keeps a pending invitation token only in memory and in SecureStore
+(`gf.pendingInvite`) and forgets it on accept, on invalid or expired links, on an account
+mismatch and on sign-out.
+
 ## Checks
 
 ```bash

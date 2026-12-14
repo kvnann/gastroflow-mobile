@@ -1,3 +1,6 @@
 {
-  "reconnecting": "Verbindung wird wiederhergestellt …"
+  "reconnecting": "Verbindung wird wiederhergestellt …",
+  "invite": {
+    "continue": "Weiter"
+  }
 }

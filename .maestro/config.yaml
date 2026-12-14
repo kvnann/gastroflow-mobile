@@ -3,3 +3,4 @@ flows:
   - logout.yaml
   - register.yaml
   - switch-context.yaml
+  - accept-invitation.yaml

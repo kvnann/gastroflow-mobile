@@ -7,7 +7,7 @@ import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
 import { secureStorage } from '@/lib/secure-storage';
 import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
 import { pendingInvitation } from '@/lib/pending-invitation';
-import { api, bindIdentityEpoch, onSessionExpired, tokenStore } from '@/lib/api';
+import { api, bindIdentityEpoch, bindSignedInUser, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
 
@@ -39,6 +39,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       controller.handleExpired();
     });
     bindIdentityEpoch(controller.getIdentityEpoch);
+    bindSignedInUser(() => {
+      const current = controller.getState();
+      return current.status === 'authenticated' ? current.me.id : null;
+    });
     controller.start().catch(() => {
       controller.handleExpired();
     });

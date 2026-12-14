@@ -25,7 +25,10 @@ describe('createGatedTokenStore', () => {
     const store = createGatedTokenStore(inner, () => 0);
     await store.getRefreshToken();
     await store.setTokens({ accessToken: 'a2', refreshToken: 'r2' });
-    expect(inner.setTokens).toHaveBeenCalledWith({ accessToken: 'a2', refreshToken: 'r2' });
+    expect(inner.setTokens).toHaveBeenCalledWith(
+      { accessToken: 'a2', refreshToken: 'r2' },
+      undefined,
+    );
   });
 
   it('drops a rotated pair that arrives after the identity changed', async () => {
@@ -65,5 +68,53 @@ describe('createGatedTokenStore', () => {
     await store.getRefreshToken();
     await store.clear();
     expect(inner.clear).toHaveBeenCalledOnce();
+  });
+
+  it('passes the user id of a login or refresh on to the inner store', async () => {
+    const inner = fakeInner();
+    const store = createGatedTokenStore(
+      inner,
+      () => 0,
+      () => 'u1',
+    );
+    await store.getRefreshToken();
+    await store.setTokens({ accessToken: 'a2', refreshToken: 'r2' }, { userId: 'u1' });
+    expect(inner.setTokens).toHaveBeenCalledWith(
+      { accessToken: 'a2', refreshToken: 'r2' },
+      { userId: 'u1' },
+    );
+  });
+
+  it('drops tokens issued for another user than the signed-in one', async () => {
+    const inner = fakeInner();
+    const store = createGatedTokenStore(
+      inner,
+      () => 0,
+      () => 'u2',
+    );
+    await store.getRefreshToken();
+    await store.setTokens({ accessToken: 'a2', refreshToken: 'r2' }, { userId: 'u1' });
+    expect(inner.setTokens).not.toHaveBeenCalled();
+  });
+
+  it('accepts tokens for the restoring user while nobody is signed in yet', async () => {
+    const inner = fakeInner();
+    const store = createGatedTokenStore(
+      inner,
+      () => 0,
+      () => null,
+    );
+    await store.getRefreshToken();
+    await store.setTokens({ accessToken: 'a2' }, { userId: 'u1' });
+    expect(inner.setTokens).toHaveBeenCalledOnce();
+  });
+
+  it('reports whether the identity is still the one of the latest read', async () => {
+    let epoch = 0;
+    const store = createGatedTokenStore(fakeInner(), () => epoch);
+    await store.getRefreshToken();
+    expect(store.isCurrent()).toBe(true);
+    epoch += 1;
+    expect(store.isCurrent()).toBe(false);
   });
 });

@@ -6,10 +6,13 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } fr
 import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
 import { secureStorage } from '@/lib/secure-storage';
 import { resetToDeviceLocale, setLocale } from '@/lib/i18n';
+import { pushRegistration } from '@/lib/push';
 import { pendingInvitation } from '@/lib/pending-invitation';
 import { api, bindIdentityEpoch, bindSignedInUser, onSessionExpired, tokenStore } from '@/lib/api';
 import { createSessionController, type SessionController } from './session-machine';
 import { SessionContext, type SessionValue } from './use-session';
+
+const UNREGISTER_TIMEOUT_MS = 3000;
 
 // Called at module scope so the splash cannot hide before the session is restored.
 void SplashScreen.preventAutoHideAsync();
@@ -75,6 +78,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await pendingInvitation.clear();
         // The next user of a shared device must not open the previous user's store.
         await secureStorage.deleteItemAsync(LAST_CONTEXT_KEY).catch(() => undefined);
+        // The token must leave the account while the session can still authorise it, but never delay logout for long.
+        await Promise.race([
+          pushRegistration.unregister(),
+          new Promise<void>((resolve) => setTimeout(resolve, UNREGISTER_TIMEOUT_MS)),
+        ]);
         await controller.signOut();
       },
       retry: () => controller.retry(),

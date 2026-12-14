@@ -15,6 +15,7 @@ import { formatDayHeading } from '@/features/shifts/format';
 import { myShiftsQuery } from '@/features/shifts/shift-queries';
 import { ShiftRow } from '@/features/shifts/shift-row';
 import { useStoreToday } from '@/features/shifts/use-store-today';
+import { PushPromptCard } from '@/features/push/push-prompt-card';
 import { useSession } from '@/features/session/use-session';
 import { useLocale } from '@/lib/use-locale';
 import { colors, minTouchSize, radius, space, text } from '@/theme';
@@ -75,6 +76,7 @@ export default function HomeScreen() {
       <Text style={text.title} accessibilityRole="header" testID="home-greeting">
         {t('home:greeting', { firstName })}
       </Text>
+      <PushPromptCard />
       {status === 'ready' && membership && today !== undefined && nextShifts.isSuccess ? (
         <View style={styles.notice} testID="home-next-shifts">
           <Text style={text.label} accessibilityRole="header">

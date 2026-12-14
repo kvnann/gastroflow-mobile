@@ -1,11 +1,12 @@
 import { Redirect, Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { useSession } from '@/features/session/use-session';
 import { colors } from '@/theme';
 
 export default function AppLayout() {
   const { state } = useSession();
-  const { t } = useTranslation(['common', 'account', 'shifts', 'app']);
+  const { t } = useTranslation(['common', 'account', 'shifts', 'app', 'notifications']);
   if (state.status === 'anonymous') return <Redirect href="/login" />;
   if (state.status === 'offline') return <Redirect href="/offline" />;
   return (
@@ -17,7 +18,11 @@ export default function AppLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Screen name="index" options={{ title: t('common:appName') }} />
+      <Stack.Screen
+        name="index"
+        options={{ title: t('common:appName'), headerRight: () => <NotificationBell /> }}
+      />
+      <Stack.Screen name="notifications" options={{ title: t('notifications:inbox.title') }} />
       <Stack.Screen name="my-shifts" options={{ title: t('shifts:myShifts.title') }} />
       <Stack.Screen name="plan" options={{ title: t('app:shifts.plan') }} />
       <Stack.Screen name="open-shifts" options={{ title: t('shifts:openShifts.title') }} />

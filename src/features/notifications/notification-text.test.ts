@@ -1,0 +1,99 @@
+import { resources } from '@kvnann/gastroflow-i18n';
+import i18next from 'i18next';
+import { describe, expect, it } from 'vitest';
+import { notificationText, type RenderableNotification } from './notification-text';
+
+const i18n = i18next.createInstance();
+void i18n.init({
+  resources: { de: resources.de, en: resources.en },
+  lng: 'de',
+  fallbackLng: 'de',
+  ns: ['notifications'],
+  initAsync: false,
+  interpolation: { escapeValue: false },
+});
+const t = i18n.t.bind(i18n);
+
+const S = '0196a000-0000-7000-8000-000000000002';
+const X = '0196a000-0000-7000-8000-000000000003';
+const slot = {
+  storeId: S,
+  storeName: 'Stammhaus',
+  date: '2026-12-15',
+  startTime: '10:00',
+  endTime: '18:00',
+};
+
+function shiftChanged(
+  previous: { date: string; startTime: string; endTime: string } | null,
+): RenderableNotification {
+  return { type: 'shift.changed', payload: { ...slot, shiftId: X, previous } };
+}
+
+describe('notificationText', () => {
+  it('shows old and new time of a changed shift', () => {
+    const { title, body } = notificationText(
+      t,
+      shiftChanged({ date: '2026-12-14', startTime: '09:00', endTime: '17:00' }),
+      'de',
+      'Europe/Berlin',
+    );
+    expect(title).toBe('Schicht in Stammhaus geändert');
+    expect(body).toContain('10:00–18:00');
+    expect(body).toContain('09:00–17:00');
+    expect(body).toContain('Di');
+    expect(body).toContain('Mo');
+  });
+
+  it('uses the short text for a changed shift without a previous slot', () => {
+    const { body } = notificationText(t, shiftChanged(null), 'de', 'Europe/Berlin');
+    expect(body).toContain('10:00–18:00');
+    expect(body).not.toContain('vorher');
+  });
+
+  it('lists the week range and counts the shifts of a published plan', () => {
+    const { body } = notificationText(
+      t,
+      {
+        type: 'shift_plan.published',
+        payload: { storeId: S, storeName: 'Stammhaus', weekStarts: ['2026-12-14'], shiftCount: 1 },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('14.12. – 20.12.');
+    expect(body).toContain('1 Schicht');
+  });
+
+  it('shows the reason of a manager rejection', () => {
+    const { body } = notificationText(
+      t,
+      {
+        type: 'shift_claim.rejected',
+        payload: {
+          ...slot,
+          shiftId: X,
+          claimId: X,
+          reasonCode: 'manager',
+          reason: 'Team ist voll',
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('Team ist voll');
+  });
+
+  it('names the claimant of a new claim', () => {
+    const { body } = notificationText(
+      t,
+      {
+        type: 'shift_claim.created',
+        payload: { ...slot, shiftId: X, claimId: X, claimantName: 'Lena Hoffmann' },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('Lena Hoffmann');
+  });
+});

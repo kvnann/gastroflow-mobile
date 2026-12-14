@@ -46,5 +46,28 @@
     "confirmTitle": "Take this shift?",
     "confirmRequestTitle": "Request this shift?",
     "withdrawn": "Your request has been withdrawn."
+  },
+  "push": {
+    "promptTitle": "Stay up to date",
+    "promptDescription": "Get a notification when a plan is published or one of your shifts changes.",
+    "enable": "Turn on notifications",
+    "later": "Not now",
+    "status": "Push notifications on this device",
+    "statusOn": "On",
+    "statusOff": "Off",
+    "statusUnavailable": "Not available on this device",
+    "openSettings": "Open system settings"
+  },
+  "inbox": {
+    "unread": "Unread",
+    "bell_one": "Notifications, {{count}} unread",
+    "bell_other": "Notifications, {{count}} unread",
+    "loadError": "The notifications could not be loaded.",
+    "loadMore": "Load more"
+  },
+  "notificationPreferences": {
+    "loadError": "The notification settings could not be loaded.",
+    "saveError": "The notification settings could not be saved.",
+    "pushHint": "Applies to all your devices."
   }
 }

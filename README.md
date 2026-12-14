@@ -35,6 +35,7 @@ so no `nodeLinker: hoisted` is configured.
 | `EXPO_PUBLIC_WEB_URL` | Optional. Origin of the web dashboard, named in the notes about tasks done on the web |
 | `APP_VARIANT`         | `development` (default), `preview` or `production`; non-production names get a suffix |
 | `APP_BUNDLE_ID`       | iOS bundle identifier and Android package; required for `preview` and `production`    |
+| `EAS_PROJECT_ID`      | EAS project of the push tokens; required for `preview` and `production`               |
 
 `development` falls back to `dev.gastroflow.local`. Empty values count as unset, so the file
 from `cp .env.example .env` works as is. The variables are validated with Zod when the config
@@ -104,5 +105,5 @@ covered by Maestro flows.
 - `preview`: internal distribution
 - `production`: store distribution
 
-Set `EXPO_PUBLIC_API_URL` and `APP_BUNDLE_ID` per profile as EAS environment variables.
+Set `EXPO_PUBLIC_API_URL`, `APP_BUNDLE_ID` and `EAS_PROJECT_ID` per profile as EAS environment variables.
 Signing credentials live only in EAS; nothing secret belongs in this repository.

@@ -9,7 +9,7 @@ const nameSuffix: Record<Variant, string> = {
   production: '',
 };
 
-const { variant, bundleId, apiUrl, webUrl } = parseBuildEnv(env);
+const { variant, bundleId, apiUrl, webUrl, easProjectId } = parseBuildEnv(env);
 
 const config: ExpoConfig = {
   name: `Gastroflow${nameSuffix[variant]}`,
@@ -41,6 +41,11 @@ const config: ExpoConfig = {
     // Declares the languages to the OS so system UI is localised and per-app language selection works.
     ['expo-localization', { supportedLocales: { ios: ['de', 'en'], android: ['de', 'en'] } }],
     'expo-secure-store',
+    // The Android small icon must be monochrome; the notification colour is the brand colour.
+    [
+      'expo-notifications',
+      { icon: './assets/images/android-icon-monochrome.png', color: tokens.color.primary },
+    ],
     [
       'expo-splash-screen',
       {
@@ -55,6 +60,7 @@ const config: ExpoConfig = {
     apiUrl,
     ...(webUrl === undefined ? {} : { webUrl }),
     variant,
+    ...(easProjectId === undefined ? {} : { eas: { projectId: easProjectId } }),
   },
 };
 

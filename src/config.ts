@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { apiUrlProblem, variantSchema } from './build-env';
 
 const configSchema = z
-  .object({ apiUrl: z.string(), webUrl: z.string().optional(), variant: variantSchema })
+  .object({
+    apiUrl: z.string(),
+    webUrl: z.string().optional(),
+    variant: variantSchema,
+    eas: z.object({ projectId: z.string() }).optional(),
+  })
   .superRefine((value, ctx) => {
     const problem = apiUrlProblem(value.apiUrl, value.variant);
     if (problem !== null) ctx.addIssue({ code: 'custom', path: ['apiUrl'], message: problem });

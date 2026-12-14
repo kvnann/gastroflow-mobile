@@ -46,5 +46,28 @@
     "confirmTitle": "Schicht übernehmen?",
     "confirmRequestTitle": "Schicht anfragen?",
     "withdrawn": "Deine Anfrage wurde zurückgezogen."
+  },
+  "push": {
+    "promptTitle": "Immer auf dem Laufenden",
+    "promptDescription": "Erhalten Sie eine Benachrichtigung, wenn ein Dienstplan veröffentlicht wird oder sich eine Ihrer Schichten ändert.",
+    "enable": "Benachrichtigungen aktivieren",
+    "later": "Jetzt nicht",
+    "status": "Push-Benachrichtigungen auf diesem Gerät",
+    "statusOn": "An",
+    "statusOff": "Aus",
+    "statusUnavailable": "Auf diesem Gerät nicht verfügbar",
+    "openSettings": "Systemeinstellungen öffnen"
+  },
+  "inbox": {
+    "unread": "Ungelesen",
+    "bell_one": "Benachrichtigungen, {{count}} ungelesen",
+    "bell_other": "Benachrichtigungen, {{count}} ungelesen",
+    "loadError": "Die Benachrichtigungen konnten nicht geladen werden.",
+    "loadMore": "Mehr laden"
+  },
+  "notificationPreferences": {
+    "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
+    "saveError": "Die Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
+    "pushHint": "Gilt für alle Ihre Geräte."
   }
 }

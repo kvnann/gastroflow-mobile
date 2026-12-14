@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
 import { errorMessage } from '@/features/auth/auth-errors';
+import { NotificationSettings } from '@/features/notifications/notification-settings';
 import { useAppContext } from '@/features/context/context-provider';
 import { useSession } from '@/features/session/use-session';
 import { getConfig } from '@/config';
@@ -99,6 +100,7 @@ export default function ProfileScreen() {
         ))}
         <ErrorText message={error} testID="profile-error" />
       </View>
+      <NotificationSettings />
       {webUrl === undefined ? null : (
         <Text style={text.muted} testID="profile-web-note">
           {t('home:manageOnWeb', { url: webUrl })}

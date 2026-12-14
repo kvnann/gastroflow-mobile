@@ -3,6 +3,7 @@ import { getLocales } from 'expo-localization';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AppContextProvider } from '@/features/context/context-provider';
+import { PushProvider } from '@/features/push/push-provider';
 import { SessionProvider } from '@/features/session/session-provider';
 import { initI18n, initialLocale } from '@/lib/i18n';
 import { queryClient } from '@/lib/query-client';
@@ -14,8 +15,10 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <AppContextProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false }} />
+          <PushProvider>
+            <StatusBar style="dark" />
+            <Stack screenOptions={{ headerShown: false }} />
+          </PushProvider>
         </AppContextProvider>
       </SessionProvider>
     </QueryClientProvider>

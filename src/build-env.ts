@@ -34,6 +34,7 @@ const buildEnvSchema = z
     APP_BUNDLE_ID: z.string().regex(bundleIdPattern).optional(),
     EXPO_PUBLIC_API_URL: z.string(),
     EXPO_PUBLIC_WEB_URL: z.string().optional(),
+    EAS_PROJECT_ID: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     const problem = apiUrlProblem(value.EXPO_PUBLIC_API_URL, value.APP_VARIANT);
@@ -55,6 +56,14 @@ const buildEnvSchema = z
         message: `is required for the ${value.APP_VARIANT} variant`,
       });
     }
+    // Without the EAS project a store build could not obtain an Expo push token.
+    if (value.APP_VARIANT !== 'development' && value.EAS_PROJECT_ID === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EAS_PROJECT_ID'],
+        message: `is required for the ${value.APP_VARIANT} variant`,
+      });
+    }
   });
 
 export interface BuildEnv {
@@ -63,6 +72,8 @@ export interface BuildEnv {
   apiUrl: string;
   /** Where the web dashboard lives; shown to users for tasks the app does not offer. */
   webUrl?: string;
+  /** EAS project the push tokens belong to; absent in development builds without one. */
+  easProjectId?: string;
 }
 
 /**
@@ -79,5 +90,6 @@ export function parseBuildEnv(env: Record<string, string | undefined>): BuildEnv
     ...(parsed.EXPO_PUBLIC_WEB_URL === undefined
       ? {}
       : { webUrl: new URL(parsed.EXPO_PUBLIC_WEB_URL).origin }),
+    ...(parsed.EAS_PROJECT_ID === undefined ? {} : { easProjectId: parsed.EAS_PROJECT_ID }),
   };
 }

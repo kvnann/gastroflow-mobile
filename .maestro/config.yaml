@@ -2,3 +2,4 @@ flows:
   - login.yaml
   - logout.yaml
   - register.yaml
+  - switch-context.yaml

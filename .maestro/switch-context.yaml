@@ -1,0 +1,29 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/switch-context.yaml
+# Signs in as Paul Wagner, who belongs to two stores of the seeded business, whatever EMAIL is set to.
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: paul@example.com
+- assertVisible:
+    id: home-store
+    text: Hauptbahnhof
+- tapOn:
+    id: home-context
+- assertVisible:
+    id: context-sheet
+- tapOn:
+    id: context-sheet-close
+- tapOn:
+    id: home-context
+- tapOn:
+    text: Alexanderplatz
+- assertVisible:
+    id: home-store
+    text: Alexanderplatz
+- stopApp
+- launchApp
+- assertVisible:
+    id: home-store
+    text: Alexanderplatz

@@ -14,13 +14,10 @@ appId: dev.gastroflow.local
 - tapOn:
     id: claim-confirm
 - back
-- tapOn:
-    id: home-my-shifts
 - assertVisible:
-    id: '.*my-shift-.*'
-- back
+    id: 'home-shifts-.*'
 - tapOn:
-    id: home-profile
+    id: tab-profile
 - tapOn:
     id: profile-logout
 - runFlow:
@@ -37,7 +34,7 @@ appId: dev.gastroflow.local
 - assertVisible: 'Angefragt|Request pending|Anfrage ausstehend'
 - back
 - tapOn:
-    id: home-profile
+    id: tab-profile
 - tapOn:
     id: profile-logout
 - runFlow:

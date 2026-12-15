@@ -1,9 +1,9 @@
 import type { ClaimMode, OpenShift } from '@kvnann/gastroflow-contracts';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
+import { Sheet } from '@/components/sheet';
 import {
   formatDayHeading,
   formatHours,
@@ -105,69 +105,54 @@ export function ClaimControl({
           />
         </>
       ) : null}
-      <Modal
+      <Sheet
         visible={confirming}
-        transparent
-        animationType="slide"
-        onRequestClose={() => {
+        title={t(
+          claimMode === 'instant' ? 'app:claims.confirmTitle' : 'app:claims.confirmRequestTitle',
+        )}
+        onClose={() => {
           setConfirming(false);
         }}
+        testID="claim-sheet"
       >
-        <Pressable
-          style={styles.backdrop}
-          accessibilityRole="button"
-          accessibilityLabel={t('common:close')}
+        <Text style={text.body}>
+          {formatShortDate(item.shift.date, locale)}
+          {', '}
+          {formatShiftTimes(item.shift)}
+        </Text>
+        <Text style={text.muted}>
+          {t(
+            claimMode === 'instant'
+              ? 'shifts:openShifts.instantHint'
+              : 'shifts:openShifts.approvalHint',
+          )}
+        </Text>
+        <Button
+          label={t(claimMode === 'instant' ? 'shifts:claims.claim' : 'shifts:claims.request')}
+          loading={claim.isPending}
+          onPress={() => {
+            claim.mutate(item.shift.id, {
+              onSuccess: () => {
+                setConfirming(false);
+                onOutcome(claimSuccess(claimMode));
+              },
+              onError: (error) => {
+                setConfirming(false);
+                onOutcome(claimFailure(error));
+              },
+            });
+          }}
+          testID="claim-confirm"
+        />
+        <Button
+          label={t('common:cancel')}
+          variant="secondary"
           onPress={() => {
             setConfirming(false);
           }}
+          testID="claim-cancel"
         />
-        <SafeAreaView style={styles.sheet} edges={['bottom', 'left', 'right']} testID="claim-sheet">
-          <Text style={text.title} accessibilityRole="header">
-            {t(
-              claimMode === 'instant'
-                ? 'app:claims.confirmTitle'
-                : 'app:claims.confirmRequestTitle',
-            )}
-          </Text>
-          <Text style={text.body}>
-            {formatShortDate(item.shift.date, locale)}
-            {', '}
-            {formatShiftTimes(item.shift)}
-          </Text>
-          <Text style={text.muted}>
-            {t(
-              claimMode === 'instant'
-                ? 'shifts:openShifts.instantHint'
-                : 'shifts:openShifts.approvalHint',
-            )}
-          </Text>
-          <Button
-            label={t(claimMode === 'instant' ? 'shifts:claims.claim' : 'shifts:claims.request')}
-            loading={claim.isPending}
-            onPress={() => {
-              claim.mutate(item.shift.id, {
-                onSuccess: () => {
-                  setConfirming(false);
-                  onOutcome(claimSuccess(claimMode));
-                },
-                onError: (error) => {
-                  setConfirming(false);
-                  onOutcome(claimFailure(error));
-                },
-              });
-            }}
-            testID="claim-confirm"
-          />
-          <Button
-            label={t('common:cancel')}
-            variant="secondary"
-            onPress={() => {
-              setConfirming(false);
-            }}
-            testID="claim-cancel"
-          />
-        </SafeAreaView>
-      </Modal>
+      </Sheet>
     </View>
   );
 }
@@ -218,12 +203,4 @@ const styles = StyleSheet.create({
   },
   main: { gap: space[1] },
   control: { gap: space[2] },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    gap: space[3],
-    padding: space[5],
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.md,
-    borderTopRightRadius: radius.md,
-  },
 });

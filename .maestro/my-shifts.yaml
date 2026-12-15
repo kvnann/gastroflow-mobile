@@ -8,13 +8,10 @@ appId: dev.gastroflow.local
       EMAIL: lena@example.com
 - assertVisible:
     id: home-next-shifts
-- tapOn:
-    id: home-my-shifts
 - assertVisible:
-    id: '.*my-shift-.*'
-- back
+    id: 'home-shifts-.*'
 - tapOn:
-    id: home-plan
+    id: tab-plan
 - assertVisible:
     id: plan-week
 - assertVisible: '.*Jonas.*'

@@ -38,7 +38,23 @@
       "date": "Date",
       "notFound": "This shift is not available.",
       "switching": "Opening the store of this shift"
-    }
+    },
+    "actions": {
+      "title": "Shift actions",
+      "details": "Show details",
+      "markOpen": "Mark as open shift",
+      "assign": "Assign to someone else",
+      "chooseMember": "Choose a team member",
+      "noMembers": "There is nobody else to assign.",
+      "confirmMarkOpenTitle": "Mark as open shift?",
+      "confirmMarkOpen": "{{name}} will no longer work this shift ({{when}}). Anyone in the store can then take it.",
+      "confirmAssignTitle": "Assign shift?",
+      "confirmAssign": "Assign this shift ({{when}}) to {{name}}?",
+      "failed": "The shift could not be changed",
+      "warnings": "Working time notes"
+    },
+    "noWork": "No work",
+    "notPublished": "Not published yet"
   },
   "claims": {
     "yours": "Yours",
@@ -72,5 +88,13 @@
     "loadError": "The notification settings could not be loaded.",
     "saveError": "The notification settings could not be saved.",
     "pushHint": "Applies to all your devices."
+  },
+  "list": {
+    "seeAll": "See all"
+  },
+  "account": {
+    "upcoming_one": "{{count}} shift coming up",
+    "upcoming_other": "{{count}} shifts coming up",
+    "noUpcoming": "No shifts coming up"
   }
 }

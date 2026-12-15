@@ -7,7 +7,7 @@ appId: dev.gastroflow.local
     env:
       EMAIL: lena@example.com
 - tapOn:
-    id: home-profile
+    id: tab-profile
 - assertVisible:
     id: profile-clock-code
     text: '.*102'

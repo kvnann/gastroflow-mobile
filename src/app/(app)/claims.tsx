@@ -2,9 +2,9 @@ import type { ShiftClaim } from '@kvnann/gastroflow-contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
+import { Sheet } from '@/components/sheet';
 import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -130,49 +130,39 @@ function ClaimsList({ businessId, storeId }: { businessId: string; storeId: stri
           />
         ))
       )}
-      <Modal visible={rejecting !== null} transparent animationType="slide" onRequestClose={close}>
-        <Pressable
-          style={styles.backdrop}
-          accessibilityRole="button"
-          accessibilityLabel={t('common:close')}
-          onPress={close}
+      <Sheet
+        visible={rejecting !== null}
+        title={t('shifts:claims.reject')}
+        onClose={close}
+        testID="reject-sheet"
+      >
+        <TextField
+          label={t('shifts:claims.reason')}
+          value={reason}
+          onChangeText={setReason}
+          maxLength={REASON_MAX}
+          multiline
+          testID="reject-reason"
         />
-        <SafeAreaView
-          style={styles.sheet}
-          edges={['bottom', 'left', 'right']}
-          testID="reject-sheet"
-        >
-          <Text style={text.title} accessibilityRole="header">
-            {t('shifts:claims.reject')}
-          </Text>
-          <TextField
-            label={t('shifts:claims.reason')}
-            value={reason}
-            onChangeText={setReason}
-            maxLength={REASON_MAX}
-            multiline
-            testID="reject-reason"
-          />
-          <ErrorText
-            message={reject.error ? errorMessage(t, reject.error) : null}
-            testID="reject-error"
-          />
-          <Button
-            label={t('shifts:claims.reject')}
-            loading={reject.isPending}
-            onPress={() => {
-              if (rejecting === null) return;
-              const trimmed = reason.trim();
-              reject.mutate(
-                { claimId: rejecting, reason: trimmed === '' ? null : trimmed },
-                { onSuccess: close },
-              );
-            }}
-            testID="reject-confirm"
-          />
-          <Button label={t('common:cancel')} variant="secondary" onPress={close} />
-        </SafeAreaView>
-      </Modal>
+        <ErrorText
+          message={reject.error ? errorMessage(t, reject.error) : null}
+          testID="reject-error"
+        />
+        <Button
+          label={t('shifts:claims.reject')}
+          loading={reject.isPending}
+          onPress={() => {
+            if (rejecting === null) return;
+            const trimmed = reason.trim();
+            reject.mutate(
+              { claimId: rejecting, reason: trimmed === '' ? null : trimmed },
+              { onSuccess: close },
+            );
+          }}
+          testID="reject-confirm"
+        />
+        <Button label={t('common:cancel')} variant="secondary" onPress={close} />
+      </Sheet>
     </Screen>
   );
 }
@@ -210,13 +200,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
-  },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    gap: space[3],
-    padding: space[5],
-    backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.md,
-    borderTopRightRadius: radius.md,
   },
 });

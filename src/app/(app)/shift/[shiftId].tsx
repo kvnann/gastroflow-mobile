@@ -22,7 +22,7 @@ import {
 import { planRangeQuery, shiftQuery } from '@/features/shifts/shift-queries';
 import { useStoreToday } from '@/features/shifts/use-store-today';
 import { useLocale } from '@/lib/use-locale';
-import { colors, radius, space, text } from '@/theme';
+import { colors, space, text } from '@/theme';
 
 function single(param: string | string[] | undefined): string | undefined {
   return typeof param === 'string' && param !== '' ? param : undefined;
@@ -32,7 +32,7 @@ function Field({ label, value, testID }: { label: string; value: string; testID?
   return (
     <View style={styles.field} accessible accessibilityLabel={`${label}: ${value}`}>
       <Text style={text.muted}>{label}</Text>
-      <Text style={text.body} testID={testID}>
+      <Text style={[text.body, styles.value]} testID={testID}>
         {value}
       </Text>
     </View>
@@ -42,7 +42,7 @@ function Field({ label, value, testID }: { label: string; value: string; testID?
 function Loading() {
   const { t } = useTranslation('common');
   return (
-    <Screen edges={['bottom', 'left', 'right']}>
+    <Screen edges={['bottom', 'left', 'right']} alignTop>
       <ActivityIndicator color={colors.primary} accessibilityLabel={t('loading')} />
     </Screen>
   );
@@ -52,7 +52,7 @@ function Unavailable({ message }: { message: string }) {
   const { t } = useTranslation('common');
   const router = useRouter();
   return (
-    <Screen edges={['bottom', 'left', 'right']}>
+    <Screen edges={['bottom', 'left', 'right']} alignTop>
       <Text style={text.body} testID="shift-unavailable">
         {message}
       </Text>
@@ -160,7 +160,7 @@ export default function ShiftDetailScreen() {
   const openItem = openShifts.data?.items.find((entry) => entry.shift.id === data.id);
 
   return (
-    <Screen edges={['bottom', 'left', 'right']}>
+    <Screen edges={['bottom', 'left', 'right']} alignTop>
       <Text style={text.title} accessibilityRole="header" testID="shift-date">
         {formatDayHeading(data.date, locale, today)}
       </Text>
@@ -169,7 +169,7 @@ export default function ShiftDetailScreen() {
           {t('shifts:grid.draft')}
         </Text>
       )}
-      <View style={[styles.card, data.assigneeMemberId === null && data.published && styles.open]}>
+      <View style={styles.fields}>
         <Field
           label={t('app:shifts.detail.time')}
           value={`${formatShiftTimes(data)} · ${formatHours(shiftMinutes(data), locale)}`}
@@ -206,13 +206,12 @@ export default function ShiftDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: space[3],
-    padding: space[4],
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+  fields: { gap: space[3] },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space[4],
   },
-  open: { backgroundColor: colors.openShift },
-  field: { gap: space[1] },
+  value: { flexShrink: 1, textAlign: 'right' },
 });

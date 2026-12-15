@@ -3,9 +3,9 @@ appId: dev.gastroflow.local
 ---
 - runFlow: subflows/sign-in.yaml
 - assertVisible:
-    id: home-greeting
+    id: tab-index
 - tapOn:
-    id: home-profile
+    id: tab-profile
 - tapOn:
     id: profile-logout
 - assertVisible:

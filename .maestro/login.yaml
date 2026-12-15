@@ -4,10 +4,8 @@ appId: dev.gastroflow.local
 ---
 - runFlow: subflows/sign-in.yaml
 - assertVisible:
-    id: home-greeting
-    text: '.*Mia.*'
+    id: tab-index
 - stopApp
 - launchApp
 - assertVisible:
-    id: home-greeting
-    text: '.*Mia.*'
+    id: tab-index

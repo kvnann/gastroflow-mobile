@@ -7,23 +7,23 @@ appId: dev.gastroflow.local
     env:
       EMAIL: paul@example.com
 - assertVisible:
-    id: home-store
+    id: home-context-name
     text: Hauptbahnhof
 - tapOn:
     id: home-context
 - assertVisible:
     id: context-sheet
 - tapOn:
-    id: context-sheet-close
+    id: context-sheet-backdrop
 - tapOn:
     id: home-context
 - tapOn:
     text: Alexanderplatz
 - assertVisible:
-    id: home-store
+    id: home-context-name
     text: Alexanderplatz
 - stopApp
 - launchApp
 - assertVisible:
-    id: home-store
+    id: home-context-name
     text: Alexanderplatz

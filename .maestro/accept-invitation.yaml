@@ -27,7 +27,5 @@ appId: dev.gastroflow.local
 - tapOn:
     id: invite-join
 - assertVisible:
-    id: home-business
-- assertVisible:
-    id: home-store
+    id: home-context-name
     text: Hauptbahnhof

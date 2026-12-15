@@ -1,7 +1,15 @@
 import { shiftInterval } from '@kvnann/gastroflow-domain';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { initI18n } from '@/lib/i18n';
-import { formatDayHeading, formatHours, formatShiftTimes, shiftMinutes } from './format';
+import {
+  formatDayHeading,
+  formatDayMonth,
+  formatWeekRange,
+  formatHours,
+  formatListWhen,
+  formatShiftTimes,
+  shiftMinutes,
+} from './format';
 
 beforeAll(async () => {
   await initI18n('de');
@@ -50,5 +58,31 @@ describe('formatDayHeading', () => {
   test('shows weekday and date for other days', () => {
     expect(formatDayHeading('2026-12-15', 'de', '2026-12-10')).toBe('Di., 15.12.');
     expect(formatDayHeading('2026-12-15', 'en', '2026-12-10')).toBe('Tue, 12/15');
+  });
+});
+
+describe('formatListWhen', () => {
+  test('today shows the word and the time', () => {
+    expect(formatListWhen('2026-12-14', '13:15', 'en', '2026-12-14')).toBe('Today, 13:15');
+    expect(formatListWhen('2026-12-14', '13:15', 'de', '2026-12-14')).toBe('Heute, 13:15');
+  });
+
+  test('other days show the short month and the day', () => {
+    expect(formatListWhen('2026-12-12', '17:23', 'en', '2026-12-14')).toBe('Dec 12, 17:23');
+    expect(formatListWhen('2027-01-05', '08:00', 'de', '2026-12-14')).toBe('5. Jan., 08:00');
+  });
+});
+
+describe('formatDayMonth', () => {
+  test('day before the short month', () => {
+    expect(formatDayMonth('2026-12-14', 'en')).toBe('14 Dec');
+    expect(formatDayMonth('2026-12-14', 'de')).toBe('14. Dez.');
+  });
+});
+
+describe('formatWeekRange', () => {
+  test('first and last day with weekday', () => {
+    expect(formatWeekRange('2026-12-14', 'en')).toBe('Mo. 14 Dec – Su. 20 Dec');
+    expect(formatWeekRange('2026-12-28', 'de')).toBe('Mo. 28. Dez. – So. 3. Jan.');
   });
 });

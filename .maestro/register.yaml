@@ -26,5 +26,4 @@ appId: dev.gastroflow.local
 - tapOn:
     id: register-submit
 - assertVisible:
-    id: home-greeting
-    text: '.*Test.*'
+    id: tab-index

@@ -38,7 +38,23 @@
       "date": "Datum",
       "notFound": "Diese Schicht ist nicht verfügbar.",
       "switching": "Der Standort dieser Schicht wird geöffnet"
-    }
+    },
+    "actions": {
+      "title": "Schichtaktionen",
+      "details": "Details anzeigen",
+      "markOpen": "Als offene Schicht markieren",
+      "assign": "Jemand anderem zuweisen",
+      "chooseMember": "Teammitglied auswählen",
+      "noMembers": "Es gibt niemanden, dem die Schicht zugewiesen werden kann.",
+      "confirmMarkOpenTitle": "Als offene Schicht markieren?",
+      "confirmMarkOpen": "{{name}} arbeitet diese Schicht ({{when}}) dann nicht mehr. Alle im Standort können sie übernehmen.",
+      "confirmAssignTitle": "Schicht zuweisen?",
+      "confirmAssign": "Diese Schicht ({{when}}) {{name}} zuweisen?",
+      "failed": "Die Schicht konnte nicht geändert werden",
+      "warnings": "Hinweise zur Arbeitszeit"
+    },
+    "noWork": "Frei",
+    "notPublished": "Noch nicht veröffentlicht"
   },
   "claims": {
     "yours": "Deine Schicht",
@@ -72,5 +88,13 @@
     "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden.",
     "saveError": "Die Benachrichtigungseinstellungen konnten nicht gespeichert werden.",
     "pushHint": "Gilt für alle Ihre Geräte."
+  },
+  "list": {
+    "seeAll": "Alle anzeigen"
+  },
+  "account": {
+    "upcoming_one": "{{count}} kommende Schicht",
+    "upcoming_other": "{{count}} kommende Schichten",
+    "noUpcoming": "Keine kommenden Schichten"
   }
 }

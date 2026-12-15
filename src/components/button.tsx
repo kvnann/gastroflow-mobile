@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     minHeight: minTouchSize,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     paddingHorizontal: space[4],
   },
   primary: { backgroundColor: colors.primary },

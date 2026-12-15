@@ -4,6 +4,11 @@ import { StyleSheet } from 'react-native';
 export const colors = tokens.color;
 export const space = tokens.space;
 export const radius = tokens.radius;
+export const material = tokens.material;
+export const page = tokens.page;
+export const personColors = Object.values(tokens.person);
+export const shadow = tokens.shadow;
+export const font = tokens.font;
 
 // The token font stack is a CSS family list; native platforms use their system font.
 export const text = StyleSheet.create({

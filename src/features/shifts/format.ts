@@ -38,3 +38,35 @@ export function formatDayHeading(date: string, locale: Locale, today: string): s
     ...dayParts(date),
   });
 }
+
+/** List row time label: `Today, 13:15` or `Dec 12, 17:23`; `today` is the store's own day. */
+export function formatListWhen(date: string, time: string, locale: Locale, today: string): string {
+  if (date === today) return `${i18n.getFixedT(locale)('shifts:myShifts.today')}, ${time}`;
+  const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
+  // The date is already the store's day, so it is formatted in UTC to keep it unshifted.
+  const label = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(Date.UTC(year, month - 1, day));
+  return `${label}, ${time}`;
+}
+
+/** Day and short month, e.g. `14 Dec` or `14. Dez.`. */
+export function formatDayMonth(date: string, locale: Locale): string {
+  const { day, month } = dayParts(date);
+  // British English puts the day first, matching the German order.
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(Date.UTC(2000, month - 1, day));
+}
+
+/** A week's first and last day, e.g. `Mo. 14 Dec – Su. 20 Dec`. */
+export function formatWeekRange(weekStart: string, locale: Locale): string {
+  const t = i18n.getFixedT(locale);
+  const day = (date: string): string =>
+    `${t(`scheduling:weekdaysShort.${String(isoWeekday(date))}`).slice(0, 2)}. ${formatDayMonth(date, locale)}`;
+  return `${day(weekStart)} – ${day(addDays(weekStart, 6))}`;
+}

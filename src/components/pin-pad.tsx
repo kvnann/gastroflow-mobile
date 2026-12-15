@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   keyFace: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.button,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     backgroundColor: colors.bg,

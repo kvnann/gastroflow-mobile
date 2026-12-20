@@ -75,6 +75,15 @@ export function RangePicker({
   const { t } = useTranslation(['availability', 'common']);
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('17:00');
+  const [shown, setShown] = useState(visible);
+  // Each opening starts from the default range, not from what the last one left behind.
+  if (visible !== shown) {
+    setShown(visible);
+    if (visible) {
+      setStartTime('09:00');
+      setEndTime('17:00');
+    }
+  }
   return (
     <Sheet
       visible={visible}

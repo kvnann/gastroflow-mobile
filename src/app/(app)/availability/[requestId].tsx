@@ -161,6 +161,10 @@ function AvailabilityForm({
           }}
         />
       ))}
+      <ErrorText
+        message={submit.error ? errorMessage(t, submit.error) : null}
+        testID="availability-error"
+      />
       {readOnly ? null : (
         <>
           <TextField
@@ -174,10 +178,6 @@ function AvailabilityForm({
             multiline
             testID="availability-note"
           />
-          <ErrorText
-            message={submit.error ? errorMessage(t, submit.error) : null}
-            testID="availability-error"
-          />
           {justSaved ? (
             <Text style={text.label} accessibilityLiveRegion="polite" testID="availability-saved">
               {t('availability:form.saved')}
@@ -186,7 +186,9 @@ function AvailabilityForm({
           <Button
             label={t('availability:form.submit')}
             loading={submit.isPending}
+            disabled={submit.isPending}
             onPress={() => {
+              if (submit.isPending) return;
               setJustSaved(false);
               submit.mutate(toRequest(days, note, request.myResponse?.version), {
                 onSuccess: () => {

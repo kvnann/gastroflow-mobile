@@ -51,14 +51,25 @@ describe('workingWeekdaysOn', () => {
   it('uses the contract valid on the first day, or the first weekdays by count', () => {
     const contracts = [contract('2026-01-01', null, 3), contract('2025-01-01', '2025-12-31', 5)];
     expect(contractOn(contracts, '2026-03-30')).toBe(contracts[0]);
-    expect(workingWeekdaysOn(contracts, '2026-03-30')).toEqual(defaultWorkingWeekdays(3));
+    expect(workingWeekdaysOn(contracts, '2026-03-30', '2026-04-10')).toEqual(
+      defaultWorkingWeekdays(3),
+    );
   });
 
   it('prefers the explicit weekdays and gives up without a contract', () => {
     expect(
-      workingWeekdaysOn([contract('2026-01-01', null, 3, [5, 6, 7] as never)], '2026-03-30'),
+      workingWeekdaysOn(
+        [contract('2026-01-01', null, 3, [5, 6, 7] as never)],
+        '2026-03-30',
+        '2026-04-10',
+      ),
     ).toEqual([5, 6, 7]);
-    expect(workingWeekdaysOn([], '2026-03-30')).toBeNull();
+    expect(workingWeekdaysOn([], '2026-03-30', '2026-04-10')).toBeNull();
+  });
+
+  it('gives no weekdays when the range spans two contracts', () => {
+    const contracts = [contract('2026-04-01', null, 5), contract('2026-01-01', '2026-03-31', 3)];
+    expect(workingWeekdaysOn(contracts, '2026-03-30', '2026-04-10')).toBeNull();
   });
 });
 

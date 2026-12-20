@@ -49,7 +49,7 @@ export function RequestVacationSheet({
   });
   const range = from <= to ? { from, to } : { from, to: from };
   const { holidays, ready } = useHolidays(store.data?.region, range.from, range.to);
-  const weekdays = contracts.data ? workingWeekdaysOn(contracts.data, from) : null;
+  const weekdays = contracts.data ? workingWeekdaysOn(contracts.data, range.from, range.to) : null;
   const preview =
     ready && weekdays !== null
       ? vacationPreview({ ...range, workingWeekdays: weekdays, holidays })

@@ -41,13 +41,17 @@ export function contractOn(contracts: readonly Contract[], date: string): Contra
   );
 }
 
-/** Contracted weekdays on `date`; null when no contract covers it, so no preview is shown. */
+/**
+ * Contracted weekdays for the whole range; null unless one contract covers both ends, because the
+ * server counts per contract and a preview across a change would be wrong.
+ */
 export function workingWeekdaysOn(
   contracts: readonly Contract[],
-  date: string,
+  from: string,
+  to: string,
 ): readonly Weekday[] | null {
-  const contract = contractOn(contracts, date);
-  if (contract === undefined) return null;
+  const contract = contractOn(contracts, from);
+  if (contract === undefined || contractOn(contracts, to) !== contract) return null;
   // The contract schema types weekdays as plain numbers; the API only sends 1 to 7.
   return (
     (contract.workingWeekdays as Weekday[] | null) ??

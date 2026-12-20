@@ -9,7 +9,7 @@ import { pendingInvitation } from '@/lib/pending-invitation';
 import { useSession } from '@/features/session/use-session';
 
 /** Lands a fresh sign-in on the invitation it was started for, or on home. */
-function AfterSignIn() {
+function AfterSignIn({ userId }: { userId: string }) {
   const router = useRouter();
   // take() consumes the token, so a repeated effect run (strict mode) must not take it again.
   const started = useRef(false);
@@ -25,11 +25,11 @@ function AfterSignIn() {
       }
       router.replace('/');
       // The screen the user was opening before signing in opens on top of home.
-      void pendingLink.take().then((link) => {
+      void pendingLink.take(userId).then((link) => {
         if (link !== null) router.push(link);
       });
     });
-  }, [router]);
+  }, [router, userId]);
   return null;
 }
 
@@ -53,7 +53,7 @@ export default function AuthLayout() {
     },
     [],
   );
-  if (state.status === 'authenticated') return <AfterSignIn />;
+  if (state.status === 'authenticated') return <AfterSignIn userId={state.me.id} />;
   // A stored session that could not be verified is kept, so offline must not look like logged out.
   if (state.status === 'offline') return <Redirect href="/offline" />;
   return <Stack screenOptions={{ headerShown: false }} />;

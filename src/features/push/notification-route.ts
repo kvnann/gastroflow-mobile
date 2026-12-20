@@ -1,3 +1,4 @@
+import { isoWeekStart } from '@kvnann/gastroflow-domain';
 import { pushDataSchema, type Membership, type PushData } from '@kvnann/gastroflow-contracts';
 import type { RenderableNotification } from '@/features/notifications/notification-text';
 
@@ -7,6 +8,13 @@ export type NotificationRoute =
       params: { shiftId: string; businessId: string; storeId: string };
     }
   | { pathname: '/claims' }
+  | { pathname: '/availability' }
+  | {
+      pathname: '/availability/[requestId]';
+      params: { requestId: string; businessId: string; storeId: string };
+    }
+  | { pathname: '/vacation' }
+  | { pathname: '/' }
   | { pathname: '/plan'; params: { week?: string } }
   | { pathname: '/notifications' };
 
@@ -25,6 +33,13 @@ const shiftTypes: readonly string[] = [
   'shift_claim.rejected',
 ];
 
+const absenceDecisionTypes: readonly string[] = [
+  'absence.approved',
+  'absence.rejected',
+  'absence.recorded',
+  'absence.cancelled',
+];
+
 /**
  * Where tapping a push leads. Malformed data is ignored (null); a type this app does not know
  * yet, or a shift push that lost its shift or store, opens the inbox.
@@ -33,8 +48,17 @@ export function routeForNotification(data: unknown): NotificationRoute | null {
   const push = parsePushData(data);
   if (push === null) return null;
   if (push.type === 'shift_claim.created') return { pathname: '/claims' };
-  // The push carries no week, so the plan opens on the current one.
-  if (push.type === 'shift_plan.published') return { pathname: '/plan', params: {} };
+  if (push.type === 'shift_plan.published') {
+    // Older pushes carry no week, so the plan then opens on the current one.
+    return {
+      pathname: '/plan',
+      params: push.date ? { week: isoWeekStart(push.date) } : {},
+    };
+  }
+  // The push has no request id, so the list of open requests is the closest screen.
+  if (push.type.startsWith('availability_request.')) return { pathname: '/availability' };
+  if (absenceDecisionTypes.includes(push.type)) return { pathname: '/vacation' };
+  if (push.type === 'schedule_run.finished') return { pathname: '/' };
   if (shiftTypes.includes(push.type) && push.shiftId !== null && push.storeId !== null) {
     return {
       pathname: '/shift/[shiftId]',
@@ -53,12 +77,37 @@ export function inboxRoute(n: RenderableNotification, businessId: string): Notif
       const week = n.payload.weekStarts[0];
       return { pathname: '/plan', params: week === undefined ? {} : { week } };
     }
+    case 'availability_request.opened':
+    case 'availability_request.reminder':
+      return {
+        pathname: '/availability/[requestId]',
+        params: { requestId: n.payload.requestId, businessId, storeId: n.payload.storeId },
+      };
+    case 'absence.approved':
+    case 'absence.rejected':
+    case 'absence.recorded':
+    case 'absence.cancelled':
+      return { pathname: '/vacation' };
+    // Managers approve on the web; the inbox row has nothing to open.
+    case 'absence.requested':
+      return { pathname: '/notifications' };
+    case 'schedule_run.finished':
+      return { pathname: '/' };
     default:
       return {
         pathname: '/shift/[shiftId]',
         params: { shiftId: n.payload.shiftId, businessId, storeId: n.payload.storeId },
       };
   }
+}
+
+/** Screens that show the selected business and store, unlike shifts (own store) and the inbox. */
+function selectsStore(route: NotificationRoute): boolean {
+  return (
+    route.pathname !== '/shift/[shiftId]' &&
+    route.pathname !== '/notifications' &&
+    route.pathname !== '/availability/[requestId]'
+  );
 }
 
 /**
@@ -72,7 +121,7 @@ export function inboxStoreSwitch(
   currentStoreId: string | null,
   activeStoreIds: readonly string[],
 ): string | null {
-  if (route.pathname !== '/plan' && route.pathname !== '/claims') return null;
+  if (!selectsStore(route)) return null;
   const target = n.payload.storeId;
   return target !== currentStoreId && activeStoreIds.includes(target) ? target : null;
 }
@@ -88,6 +137,9 @@ export function queriesToRefresh(push: PushData): readonly (readonly unknown[])[
   return [
     [businessId, 'notifications'],
     [businessId, 'me', 'shifts'],
+    [businessId, 'me', 'availability-requests'],
+    [businessId, 'me', 'absences'],
+    [businessId, 'me', 'vacation-balance'],
     ...(storeId === null
       ? []
       : [
@@ -139,9 +191,8 @@ export function planTap(input: {
       .find((membership) => membership.business.id === push.businessId)
       ?.stores.find((candidate) => candidate.status === 'active');
   if (fallback === undefined) return { kind: 'drop' };
-  const selectsStore = route.pathname !== '/shift/[shiftId]' && route.pathname !== '/notifications';
   const needsSwitch =
-    selectsStore &&
+    selectsStore(route) &&
     (input.currentBusinessId !== push.businessId ||
       (store !== undefined && store.id !== input.currentStoreId));
   return {

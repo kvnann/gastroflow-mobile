@@ -18,6 +18,8 @@ import { claimsQuery, openShiftRange, openShiftsQuery } from '@/features/claims/
 import { useAppContext } from '@/features/context/context-provider';
 import { hasOnlyArchivedStores } from '@/features/context/resolve-context';
 import { StoreDropdown } from '@/features/context/store-dropdown';
+import { VacationHubCard } from '@/features/absences/vacation-hub-card';
+import { AvailabilityHubCard } from '@/features/availability/availability-hub-card';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { PushPromptCard } from '@/features/push/push-prompt-card';
 import { myShiftsQuery } from '@/features/shifts/shift-queries';
@@ -106,6 +108,17 @@ export default function HomeScreen() {
             </Text>
           ) : null}
         </View>
+        {status === 'ready' && membership && nextShifts.isError ? (
+          <View style={styles.panel} testID="home-next-shifts-error">
+            <Text style={text.body}>{t('app:shifts.loadError')}</Text>
+            <Button
+              label={t('common:retry')}
+              variant="secondary"
+              onPress={() => void nextShifts.refetch()}
+              testID="home-next-shifts-retry"
+            />
+          </View>
+        ) : null}
         {status === 'ready' && membership && today !== undefined && nextShifts.isSuccess ? (
           nextShifts.data.length === 0 ? (
             <View style={styles.panel} testID="home-next-shifts">
@@ -130,6 +143,14 @@ export default function HomeScreen() {
           )
         ) : null}
         <PushPromptCard />
+        {status === 'ready' && membership && businessId !== null ? (
+          <>
+            <AvailabilityHubCard businessId={businessId} />
+            {today !== undefined ? (
+              <VacationHubCard businessId={businessId} year={Number(today.slice(0, 4))} />
+            ) : null}
+          </>
+        ) : null}
         {status === 'ready' && membership ? (
           <>
             <Button

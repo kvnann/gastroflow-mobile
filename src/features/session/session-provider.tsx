@@ -40,6 +40,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // The expired session cannot unregister the token, so the next sign-in releases it.
     const expire = (): void => {
       void pushRegistration.markForRelease();
+      const current = controller.getState();
+      // The screen the user was on is resumed only if the same person signs in again.
+      if (current.status === 'authenticated') pendingLink.setOwner(current.me.id);
       controller.handleExpired();
     };
     onSessionExpired(expire);

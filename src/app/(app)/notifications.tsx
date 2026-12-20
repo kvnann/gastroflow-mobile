@@ -51,7 +51,17 @@ export default function NotificationsScreen() {
   const activeStoreIds =
     membership?.stores.filter((store) => store.status === 'active').map((store) => store.id) ?? [];
 
-  if (businessId === null) return null;
+  if (businessId === null) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+        <View style={styles.content}>
+          <Text style={text.body} testID="inbox-empty">
+            {t('notifications:inbox.empty')}
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
   const loading = inbox.isPending;
 
   return (
@@ -139,6 +149,7 @@ export default function NotificationsScreen() {
                   {new Intl.DateTimeFormat(locale, {
                     dateStyle: 'short',
                     timeStyle: 'short',
+                    timeZone: zoneOf(item.payload.storeId),
                   }).format(new Date(item.createdAt))}
                 </Text>
               </View>

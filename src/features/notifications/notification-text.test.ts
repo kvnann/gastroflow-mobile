@@ -8,7 +8,7 @@ void i18n.init({
   resources: { de: resources.de, en: resources.en },
   lng: 'de',
   fallbackLng: 'de',
-  ns: ['notifications'],
+  ns: ['notifications', 'absences'],
   initAsync: false,
   interpolation: { escapeValue: false },
 });
@@ -95,5 +95,48 @@ describe('notificationText', () => {
       'Europe/Berlin',
     );
     expect(body).toContain('Lena Hoffmann');
+  });
+
+  it('names the deadline of an availability reminder in the store zone', () => {
+    const { title, body } = notificationText(
+      t,
+      {
+        type: 'availability_request.reminder',
+        payload: {
+          storeId: S,
+          storeName: 'Stammhaus',
+          requestId: X,
+          from: '2027-01-04',
+          to: '2027-01-10',
+          deadline: '2026-12-28T22:30:00.000Z',
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(title).toContain('Stammhaus');
+    expect(body).toContain('23:30');
+  });
+
+  it('names the absence type and the reason of a rejection', () => {
+    const { body } = notificationText(
+      t,
+      {
+        type: 'absence.rejected',
+        payload: {
+          storeId: S,
+          storeName: 'Stammhaus',
+          absenceId: X,
+          type: 'vacation',
+          from: '2027-03-30',
+          to: '2027-04-02',
+          reason: 'Inventur',
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('Urlaub');
+    expect(body).toContain('Inventur');
   });
 });

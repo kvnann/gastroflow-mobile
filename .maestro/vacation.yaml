@@ -1,0 +1,20 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/vacation.yaml
+# Signs in as Lena, opens the vacation screen from the home card, reads the balance and previews a request.
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: lena@example.com
+- tapOn:
+    id: home-vacation-open
+- assertVisible:
+    id: balance-card
+- assertVisible:
+    id: balance-remaining
+- tapOn:
+    id: vacation-request
+- assertVisible:
+    id: request-vacation-sheet
+- assertVisible:
+    id: vacation-preview-days

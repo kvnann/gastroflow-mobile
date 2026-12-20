@@ -54,7 +54,17 @@
       "warnings": "Hinweise zur Arbeitszeit"
     },
     "noWork": "Frei",
-    "notPublished": "Noch nicht veröffentlicht"
+    "notPublished": "Noch nicht veröffentlicht",
+    "filter": {
+      "from": "Von",
+      "to": "Bis",
+      "reset": "Zurück zu den aktuellen Wochen",
+      "clamped": "Es werden höchstens 13 Wochen angezeigt."
+    }
+  },
+  "datePicker": {
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat"
   },
   "claims": {
     "yours": "Deine Schicht",

@@ -54,7 +54,17 @@
       "warnings": "Working time notes"
     },
     "noWork": "No work",
-    "notPublished": "Not published yet"
+    "notPublished": "Not published yet",
+    "filter": {
+      "from": "From",
+      "to": "To",
+      "reset": "Back to current weeks",
+      "clamped": "Showing at most 13 weeks."
+    }
+  },
+  "datePicker": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "claims": {
     "yours": "Yours",

@@ -220,7 +220,12 @@ export function WeekCalendar({
               {days.map(({ date, shifts: dayShifts }, index) => (
                 <View
                   key={date}
-                  style={[styles.column, { width: column }, index > 0 && styles.divider]}
+                  style={[
+                    styles.column,
+                    { width: column },
+                    index > 0 && styles.divider,
+                    date === today && styles.todayColumn,
+                  ]}
                 >
                   {dayShifts.length === 0 ? (
                     <View style={styles.off}>
@@ -362,6 +367,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    overflow: 'hidden',
   },
   column: {
     gap: space[2],
@@ -369,6 +375,8 @@ const styles = StyleSheet.create({
     paddingTop: space[2],
     paddingBottom: TAB_BAR_CLEARANCE,
   },
+  // The own-shift blue at low strength, so today's column reads without competing with the cards.
+  todayColumn: { backgroundColor: 'rgba(46, 74, 158, 0.08)' },
   divider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.border },
   off: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[1] },
   offText: { color: colors.textMuted, fontSize: font.size.sm, textAlign: 'center' },

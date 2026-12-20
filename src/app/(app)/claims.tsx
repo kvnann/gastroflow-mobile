@@ -185,7 +185,7 @@ export default function ClaimsScreen() {
   if (!access.ready) {
     return (
       <Screen edges={['bottom', 'left', 'right']}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primary} accessibilityLabel={t('common:loading')} />
       </Screen>
     );
   }

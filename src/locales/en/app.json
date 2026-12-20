@@ -15,7 +15,9 @@
     "nextShifts": "Next shifts",
     "allShifts": "Show all",
     "openShifts": "Open shifts ({{count}})",
-    "claims": "Shift requests ({{count}})"
+    "claims": "Shift requests ({{count}})",
+    "availabilityDue": "Availability due {{deadline}}",
+    "vacationLeft": "Vacation: {{days}} left"
   },
   "day": {
     "tomorrow": "Tomorrow",
@@ -106,5 +108,32 @@
     "upcoming_one": "{{count}} shift coming up",
     "upcoming_other": "{{count}} shifts coming up",
     "noUpcoming": "No shifts coming up"
+  },
+  "availability": {
+    "notAnswered": "Not answered yet",
+    "week": "Week {{current}} of {{total}}",
+    "previousWeek": "Previous",
+    "nextWeek": "Next",
+    "note": "Note (optional)",
+    "leaveTitle": "Discard your input?",
+    "leaveMessage": "Your availability has not been submitted yet. If you leave now, your input is lost.",
+    "stay": "Keep editing",
+    "leave": "Discard",
+    "earlier": "{{label}}: 15 minutes earlier",
+    "later": "{{label}}: 15 minutes later",
+    "range": {
+      "max": "A day can have up to three time ranges.",
+      "invalid": "Choose a start and an end time that differ.",
+      "overlap": "This time range overlaps with another one."
+    }
+  },
+  "vacation": {
+    "store": "Store",
+    "noBusiness": "Join a business to see your vacation.",
+    "empty": "You have no absences in this year.",
+    "sick": {
+      "START_IN_PAST": "You can only report sick from today on.",
+      "RANGE": "The end date must not be before the start date."
+    }
   }
 }

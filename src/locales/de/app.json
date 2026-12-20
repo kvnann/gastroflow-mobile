@@ -15,7 +15,9 @@
     "nextShifts": "Nächste Schichten",
     "allShifts": "Alle anzeigen",
     "openShifts": "Offene Schichten ({{count}})",
-    "claims": "Schichtanfragen ({{count}})"
+    "claims": "Schichtanfragen ({{count}})",
+    "availabilityDue": "Verfügbarkeit bis {{deadline}}",
+    "vacationLeft": "Urlaub: noch {{days}}"
   },
   "day": {
     "tomorrow": "Morgen",
@@ -106,5 +108,32 @@
     "upcoming_one": "{{count}} kommende Schicht",
     "upcoming_other": "{{count}} kommende Schichten",
     "noUpcoming": "Keine kommenden Schichten"
+  },
+  "availability": {
+    "notAnswered": "Noch nicht beantwortet",
+    "week": "Woche {{current}} von {{total}}",
+    "previousWeek": "Zurück",
+    "nextWeek": "Weiter",
+    "note": "Notiz (optional)",
+    "leaveTitle": "Eingaben verwerfen?",
+    "leaveMessage": "Deine Verfügbarkeit wurde noch nicht abgesendet. Wenn du jetzt gehst, gehen deine Eingaben verloren.",
+    "stay": "Weiter bearbeiten",
+    "leave": "Verwerfen",
+    "earlier": "{{label}}: 15 Minuten früher",
+    "later": "{{label}}: 15 Minuten später",
+    "range": {
+      "max": "Ein Tag kann bis zu drei Zeiträume haben.",
+      "invalid": "Wähle eine Start- und eine Endzeit, die sich unterscheiden.",
+      "overlap": "Dieser Zeitraum überschneidet sich mit einem anderen."
+    }
+  },
+  "vacation": {
+    "store": "Betrieb",
+    "noBusiness": "Tritt einem Unternehmen bei, um deinen Urlaub zu sehen.",
+    "empty": "Du hast in diesem Jahr keine Abwesenheiten.",
+    "sick": {
+      "START_IN_PAST": "Du kannst dich nur ab heute krank melden.",
+      "RANGE": "Das Enddatum darf nicht vor dem Startdatum liegen."
+    }
   }
 }

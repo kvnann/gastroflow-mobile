@@ -27,6 +27,19 @@ export function parseAppLink(href: string): NotificationRoute | null {
       params: { shiftId: shiftId.data, businessId: businessId.data, storeId: storeId.data },
     };
   }
+  const form = /^\/availability\/([^/]+)$/.exec(path);
+  if (form?.[1] !== undefined) {
+    const requestId = idSchema.safeParse(decodeURIComponent(form[1]));
+    const businessId = idSchema.safeParse(url.searchParams.get('businessId'));
+    const storeId = idSchema.safeParse(url.searchParams.get('storeId'));
+    if (!requestId.success || !businessId.success || !storeId.success) return null;
+    return {
+      pathname: '/availability/[requestId]',
+      params: { requestId: requestId.data, businessId: businessId.data, storeId: storeId.data },
+    };
+  }
+  if (path === '/availability') return { pathname: '/availability' };
+  if (path === '/vacation') return { pathname: '/vacation' };
   if (path === '/claims') return { pathname: '/claims' };
   if (path === '/notifications') return { pathname: '/notifications' };
   if (path === '/plan') {
@@ -42,6 +55,10 @@ export function appLinkHref(route: NotificationRoute): string {
     case '/shift/[shiftId]': {
       const { shiftId, businessId, storeId } = route.params;
       return `/shift/${encodeURIComponent(shiftId)}?${new URLSearchParams({ businessId, storeId }).toString()}`;
+    }
+    case '/availability/[requestId]': {
+      const { requestId, businessId, storeId } = route.params;
+      return `/availability/${encodeURIComponent(requestId)}?${new URLSearchParams({ businessId, storeId }).toString()}`;
     }
     case '/plan':
       return route.params.week === undefined ? '/plan' : `/plan?week=${route.params.week}`;

@@ -33,6 +33,9 @@ describe('parseAppLink', () => {
       `/shift/${X}?businessId=${B}&storeId=${S}`,
       '/plan?week=2026-12-14',
       '/claims',
+      '/vacation',
+      '/availability',
+      `/availability/${X}?businessId=${B}&storeId=${S}`,
     ]) {
       const route = parseAppLink(href);
       expect(route).not.toBeNull();
@@ -56,14 +59,14 @@ describe('pendingLink', () => {
     const s = storage();
     const link = createPendingLink(s);
     await link.save({ pathname: '/claims' });
-    expect(await link.take()).toEqual({ pathname: '/claims' });
-    expect(await link.take()).toBeNull();
+    expect(await link.take('u1')).toEqual({ pathname: '/claims' });
+    expect(await link.take('u1')).toBeNull();
   });
 
   it('survives a restart through storage', async () => {
     const s = storage();
     await createPendingLink(s).save({ pathname: '/plan', params: { week: '2026-12-14' } });
-    expect(await createPendingLink(s).take()).toEqual({
+    expect(await createPendingLink(s).take('u1')).toEqual({
       pathname: '/plan',
       params: { week: '2026-12-14' },
     });
@@ -74,10 +77,10 @@ describe('pendingLink', () => {
     const link = createPendingLink(s);
     link.suppress(true);
     await link.save({ pathname: '/claims' });
-    expect(await link.take()).toBeNull();
+    expect(await link.take('u1')).toBeNull();
     link.suppress(false);
     await link.save({ pathname: '/claims' });
     await link.clear();
-    expect(await link.take()).toBeNull();
+    expect(await link.take('u1')).toBeNull();
   });
 });

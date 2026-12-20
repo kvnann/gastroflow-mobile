@@ -155,7 +155,7 @@ export default function ShiftDetailScreen() {
         ? t('app:shifts.you')
         : person
           ? `${person.firstName} ${person.lastName}`
-          : '…';
+          : t('common:loading');
 
   const openItem = openShifts.data?.items.find((entry) => entry.shift.id === data.id);
 

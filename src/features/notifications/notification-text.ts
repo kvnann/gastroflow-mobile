@@ -68,6 +68,55 @@ export function notificationText(
       }),
     };
   }
+  if (n.type === 'availability_request.opened' || n.type === 'availability_request.reminder') {
+    const { from, to, deadline } = n.payload;
+    return {
+      title: t(key('title'), { storeName }),
+      body: t(key('body'), {
+        from: formatDate(from, locale, timeZone),
+        to: formatDate(to, locale, timeZone),
+        deadline: new Intl.DateTimeFormat(locale, {
+          dateStyle: 'short',
+          timeStyle: 'short',
+          timeZone,
+        }).format(new Date(deadline)),
+      }),
+    };
+  }
+  if (n.type === 'schedule_run.finished') {
+    const { from, to, status, coveragePermille, openShiftCount } = n.payload;
+    return {
+      title: t(key('title'), { storeName }),
+      body: t(key(status === 'failed' ? 'body_failed' : 'body'), {
+        from: formatDate(from, locale, timeZone),
+        to: formatDate(to, locale, timeZone),
+        percent: Math.round((coveragePermille ?? 0) / 10),
+        openShifts: openShiftCount ?? 0,
+      }),
+    };
+  }
+  if (
+    n.type === 'absence.requested' ||
+    n.type === 'absence.approved' ||
+    n.type === 'absence.rejected' ||
+    n.type === 'absence.recorded' ||
+    n.type === 'absence.cancelled'
+  ) {
+    const { from, to, type } = n.payload;
+    const reason = 'reason' in n.payload ? n.payload.reason : null;
+    const common = {
+      storeName,
+      memberName: 'memberName' in n.payload ? n.payload.memberName : '',
+      type: t(`absences:type.${type}`),
+      from: formatDate(from, locale, timeZone),
+      to: formatDate(to, locale, timeZone),
+    };
+    return {
+      title: t(key('title'), common),
+      body:
+        reason === null ? t(key('body'), common) : t(key('body_withReason'), { ...common, reason }),
+    };
+  }
   const slot = n.payload;
   const common = {
     storeName,

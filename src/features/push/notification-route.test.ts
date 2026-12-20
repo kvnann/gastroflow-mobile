@@ -56,6 +56,80 @@ describe('routeForNotification', () => {
   });
 });
 
+describe('availability and absence pushes', () => {
+  const R = '0196a000-0000-7000-8000-000000000005';
+  it('routes the availability reminder to the list of open requests', () => {
+    // The push carries no request id, so the list is the closest screen.
+    for (const type of ['availability_request.opened', 'availability_request.reminder']) {
+      expect(routeForNotification({ ...base, type, shiftId: null })).toEqual({
+        pathname: '/availability',
+      });
+    }
+  });
+
+  it('routes absence decisions to the vacation screen and plan runs home', () => {
+    for (const type of ['absence.approved', 'absence.rejected', 'absence.recorded']) {
+      expect(routeForNotification({ ...base, type, shiftId: null })).toEqual({
+        pathname: '/vacation',
+      });
+    }
+    expect(routeForNotification({ ...base, type: 'absence.cancelled', shiftId: null })).toEqual({
+      pathname: '/vacation',
+    });
+    expect(routeForNotification({ ...base, type: 'schedule_run.finished', shiftId: null })).toEqual(
+      { pathname: '/' },
+    );
+  });
+
+  it('opens the plan week of a published-plan push that carries a date', () => {
+    expect(
+      routeForNotification({
+        ...base,
+        type: 'shift_plan.published',
+        shiftId: null,
+        date: '2026-12-17',
+      }),
+    ).toEqual({ pathname: '/plan', params: { week: '2026-12-14' } });
+  });
+
+  it('switches the store before opening the availability list', () => {
+    expect(
+      planTap({
+        ...signedIn,
+        currentStoreId: X,
+        data: { ...base, type: 'availability_request.reminder', shiftId: null },
+        memberships: [membership(B)],
+      }),
+    ).toMatchObject({
+      kind: 'go',
+      route: { pathname: '/availability' },
+      switchTo: { businessId: B, storeId: S },
+    });
+  });
+
+  it('opens the form of the request from an inbox entry', () => {
+    expect(
+      inboxRoute(
+        {
+          type: 'availability_request.reminder',
+          payload: {
+            storeId: S,
+            storeName: 'Stammhaus',
+            requestId: R,
+            from: '2027-01-04',
+            to: '2027-01-10',
+            deadline: '2026-12-28T10:00:00.000Z',
+          },
+        },
+        B,
+      ),
+    ).toEqual({
+      pathname: '/availability/[requestId]',
+      params: { requestId: R, businessId: B, storeId: S },
+    });
+  });
+});
+
 describe('inboxRoute', () => {
   const slot = {
     storeId: S,
@@ -208,6 +282,9 @@ describe('queriesToRefresh', () => {
     expect(queriesToRefresh(push)).toEqual([
       [B, 'notifications'],
       [B, 'me', 'shifts'],
+      [B, 'me', 'availability-requests'],
+      [B, 'me', 'absences'],
+      [B, 'me', 'vacation-balance'],
       [B, S, 'shifts'],
       [B, S, 'open-shifts'],
       [B, S, 'shift-claims'],

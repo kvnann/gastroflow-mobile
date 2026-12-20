@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { i18n } from '@/lib/i18n';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import {
   createContext,
   use,
@@ -90,7 +90,8 @@ export function PushProvider({ children }: { children: ReactNode }) {
           keep: current === 'granted' && prefs?.push !== false,
         });
         if (stopped()) return;
-        if (current === 'granted') {
+        // With push switched off in the settings nothing is registered, even though the system allows it.
+        if (current === 'granted' && prefs?.push !== false) {
           await pushRegistration.register({ ask: false });
         } else if (current === 'undetermined' && (await pushRegistration.shouldPrompt(userId))) {
           if (!stopped()) setPromptDue(true);
@@ -103,6 +104,33 @@ export function PushProvider({ children }: { children: ReactNode }) {
     })();
     return () => {
       run.cancelled = true;
+    };
+  }, [userId, refreshStatus, queryClient]);
+
+  // The permission may have been granted in the system settings while the app was in the background.
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+  useEffect(() => {
+    if (userId === null) return;
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      const before = statusRef.current;
+      void (async () => {
+        try {
+          const current = await refreshStatus();
+          if (current !== 'granted' || before === 'granted') return;
+          const prefs = await queryClient.query(preferencesQuery).catch(() => null);
+          if (prefs?.push !== false) await pushRegistration.register({ ask: false });
+        } catch (error) {
+          // eslint-disable-next-line no-console -- the only trace of a failed registration; there is no logger.
+          console.warn('Push registration failed', error);
+        }
+      })();
+    });
+    return () => {
+      subscription.remove();
     };
   }, [userId, refreshStatus, queryClient]);
 

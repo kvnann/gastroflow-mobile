@@ -24,7 +24,15 @@ function SignedOutRedirect() {
 
 export default function AppLayout() {
   const { state } = useSession();
-  const { t } = useTranslation(['common', 'account', 'shifts', 'app', 'notifications']);
+  const { t } = useTranslation([
+    'common',
+    'account',
+    'shifts',
+    'app',
+    'notifications',
+    'availability',
+    'absences',
+  ]);
   if (state.status === 'anonymous') return <SignedOutRedirect />;
   if (state.status === 'offline') return <Redirect href="/offline" />;
   return (
@@ -42,6 +50,12 @@ export default function AppLayout() {
       <Stack.Screen name="my-shifts" options={{ title: t('shifts:myShifts.title') }} />
       <Stack.Screen name="open-shifts" options={{ title: t('shifts:openShifts.title') }} />
       <Stack.Screen name="claims" options={{ title: t('shifts:claims.title') }} />
+      <Stack.Screen name="availability/index" options={{ title: t('availability:title') }} />
+      <Stack.Screen
+        name="availability/[requestId]"
+        options={{ title: t('availability:form.title') }}
+      />
+      <Stack.Screen name="vacation" options={{ title: t('absences:balance.title') }} />
       <Stack.Screen
         name="shift/[shiftId]"
         // A native sheet over the current screen: the iOS page sheet, Android's bottom sheet.

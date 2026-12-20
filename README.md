@@ -89,6 +89,20 @@ mismatch and on sign-out.
 `1234` rejected and saves `1357`. It changes Lena's stored PIN, so it is repeatable; the PIN is
 never kept on the device.
 
+`availability.yaml` and `vacation.yaml` cover the availability form and the vacation screen. They
+are written but not run in CI (no simulator there); `availability.yaml` needs an open availability
+request for `lena@example.com` in the seed.
+
+## Screens added with availability and absences
+
+- `availability/` lists the person's open and closed availability requests; the form shows one
+  week at a time with a week switcher, per-day kind, up to three time ranges in 15-minute steps
+  and "copy previous week". Unsaved input survives week switches and is confirmed before leaving.
+- `vacation` shows the vacation balance (current and next year), the person's own absences with
+  withdraw for requested ones, a request-vacation sheet with a preview of the counted days and
+  public holidays, and a report-sick sheet. Managers approve on the web.
+- Push notifications for availability requests, absences and plan runs open the matching screen.
+
 ## Checks
 
 ```bash

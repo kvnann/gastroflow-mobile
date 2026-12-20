@@ -1,0 +1,23 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/availability.yaml
+# Signs in as Lena, opens an unanswered availability request from the home card, marks one day
+# unavailable, adds a time range to another and submits. Needs an open request in the seed.
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: lena@example.com
+- tapOn:
+    id: home-availability-open
+- assertVisible:
+    id: availability-submit
+- tapOn:
+    id: 'day-.*-unavailable'
+- tapOn:
+    id: 'day-.*-add-range'
+- tapOn:
+    id: range-add
+- tapOn:
+    id: availability-submit
+- assertVisible:
+    id: availability-saved

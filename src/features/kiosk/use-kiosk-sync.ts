@@ -22,6 +22,8 @@ export interface KioskSync {
   clockOff: number;
   /** Stores the event durably, then tries to send it at once. Rejects when it could not be stored. */
   enqueue: (event: KioskEvent) => Promise<void>;
+  /** Tries every waiting event now and resolves with how many are still waiting. */
+  flush: () => Promise<number>;
   roster: () => Promise<RosterCache>;
   /** Verify tells the sync whether the server could be reached. */
   setReachable: (reachable: boolean) => void;
@@ -38,7 +40,7 @@ export function useKioskSync(): KioskSync {
   const [pendingCount, setPendingCount] = useState(0);
   const [lastServerTime, setLastServerTime] = useState<string | null>(null);
   const [clockOff, setClockOff] = useState(0);
-  const running = useRef(false);
+  const inFlight = useRef<Promise<void> | null>(null);
   // Bumped by every request made while a run is active; a run repeats until it has seen them all.
   const requested = useRef(0);
   const lastRosterAt = useRef(0);
@@ -66,12 +68,7 @@ export function useKioskSync(): KioskSync {
     }
   }, [markRevoked, sample]);
 
-  const run = useCallback(async (): Promise<void> => {
-    if (running.current) {
-      requested.current += 1;
-      return;
-    }
-    running.current = true;
+  const loop = useCallback(async (): Promise<void> => {
     try {
       let seen: number;
       do {
@@ -98,10 +95,28 @@ export function useKioskSync(): KioskSync {
       } while (requested.current !== seen);
     } catch {
       // A broken database must not crash the tablet; the next poll tries again.
-    } finally {
-      running.current = false;
     }
   }, [markRevoked, refreshRoster, sample]);
+
+  /** One sync at a time; a request made meanwhile repeats the run, and every caller can wait for it. */
+  const run = useCallback((): Promise<void> => {
+    if (inFlight.current !== null) {
+      requested.current += 1;
+      return inFlight.current;
+    }
+    const started = loop().finally(() => {
+      inFlight.current = null;
+    });
+    inFlight.current = started;
+    return started;
+  }, [loop]);
+
+  const flush = useCallback(async (): Promise<number> => {
+    const storage = await kioskQueue();
+    await storage.releaseAll(new Date());
+    await run();
+    return storage.count();
+  }, [run]);
 
   useEffect(() => {
     // Deferred: the first run reads the database and then sets state.
@@ -139,11 +154,12 @@ export function useKioskSync(): KioskSync {
       lastServerTime,
       clockOff,
       enqueue,
+      flush,
       roster: kioskRoster,
       setReachable: (reachable: boolean) => {
         setOffline(!reachable);
       },
     }),
-    [offline, pendingCount, lastServerTime, clockOff, enqueue],
+    [offline, pendingCount, lastServerTime, clockOff, enqueue, flush],
   );
 }

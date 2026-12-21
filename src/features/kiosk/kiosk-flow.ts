@@ -5,6 +5,7 @@ import {
   CONFIRMATION_MS,
   IDLE_RETURN_MS,
   PIN_DIGITS,
+  TICKET_TTL_MS,
 } from './kiosk-constants';
 
 /** The shortest clock code the server accepts. */
@@ -30,7 +31,7 @@ export type KioskFlowState =
   | KeypadState
   | { step: 'verifying'; clockCode: string; pin: string }
   /** Verified online: the ticket stands in for the PIN, which is already gone. */
-  | { step: 'worker'; clockCode: string; worker: KioskWorker }
+  | { step: 'worker'; clockCode: string; worker: KioskWorker; verifiedAt: number }
   /** Server unreachable: the PIN rides with the queued event and is checked at sync. */
   | {
       step: 'worker-offline';
@@ -55,7 +56,8 @@ export type KioskFlowEvent =
   /** Clock code entered, on to the PIN. */
   | { type: 'next' }
   | { type: 'back' }
-  | { type: 'verified'; worker: KioskWorker }
+  /** `at` is the tablet's clock (ms) when the server answered. */
+  | { type: 'verified'; worker: KioskWorker; at: number }
   | { type: 'verifyFailed'; failure: VerifyFailure }
   /** Verify could not reach the server; `member` is the cached roster entry for the clock code. */
   | { type: 'offlineWorker'; member: { firstName: string; state: ClockState } | null }
@@ -144,7 +146,12 @@ function verifying(
 ): KioskFlowState {
   switch (event.type) {
     case 'verified':
-      return { step: 'worker', clockCode: state.clockCode, worker: event.worker };
+      return {
+        step: 'worker',
+        clockCode: state.clockCode,
+        worker: event.worker,
+        verifiedAt: event.at,
+      };
     case 'verifyFailed': {
       const { failure } = event;
       if (failure.kind === 'locked') return { step: 'locked', minutes: failure.minutes };
@@ -192,7 +199,8 @@ export function actionEvent(
 ): KioskEvent | null {
   if (!allowedActions(state).includes(type)) return null;
   if (state.step === 'worker') {
-    if (now.getTime() > Date.parse(state.worker.ticketExpiresAt)) return null;
+    // Elapsed time on the tablet, not its wall clock: the server checks skew-corrected times.
+    if (now.getTime() - state.verifiedAt > TICKET_TTL_MS) return null;
     return {
       id,
       type,
@@ -228,4 +236,17 @@ export function needsIdleReturn(state: KioskFlowState): boolean {
 /** How long a screen may stay untouched before the keypad returns. */
 export function returnDelayMs(state: KioskFlowState): number {
   return state.step === 'confirmed' ? CONFIRMATION_MS : IDLE_RETURN_MS;
+}
+
+/**
+ * The worker as the screen should show them. While this tablet still holds unsent events the
+ * server's state is behind, so the roster's state (which already includes them) wins.
+ */
+export function reconcileWorker(
+  worker: KioskWorker,
+  cachedState: ClockState | null,
+  pendingCount: number,
+): KioskWorker {
+  if (pendingCount === 0 || cachedState === null) return worker;
+  return { ...worker, state: cachedState, allowed: allowedTimeEvents(cachedState) };
 }

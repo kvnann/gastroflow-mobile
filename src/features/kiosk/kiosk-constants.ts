@@ -8,3 +8,9 @@ export const BATCH_SIZE = 200;
 export const UNPAIR_LONG_PRESS_MS = 3_000;
 export const CLOCK_CODE_MAX_DIGITS = 7;
 export const PIN_DIGITS = 4;
+/** Life of a kiosk ticket on the server's clock; the tablet measures it as elapsed time. */
+export const TICKET_TTL_MS = 300_000;
+/** Longest wait the queue schedules; a row further ahead than this was written by a faster clock. */
+export const FUTURE_ROW_GRACE_SECONDS = 3_600;
+/** About a day of attempts at the slowest backoff; such a row no longer blocks unpairing or refreshes. */
+export const MAX_ATTEMPTS = 288;

@@ -16,6 +16,7 @@ import {
   initialKioskFlow,
   kioskFlowReducer,
   needsIdleReturn,
+  reconcileWorker,
   returnDelayMs,
   stateAfter,
   workerClockCode,
@@ -92,12 +93,20 @@ export function KioskSessionProvider({ children }: { children: ReactNode }) {
     const { clockCode, pin } = flow;
     void (async () => {
       try {
-        const worker = await kioskApi.call(endpoints.kiosk.verify, {
+        // Own unsent events first: the server's state would otherwise ignore them (a second start).
+        const waiting = await syncRef.current.flush().catch(() => 0);
+        const answer = await kioskApi.call(endpoints.kiosk.verify, {
           body: { clockCode: Number(clockCode), pin },
         });
         if (attempt.current !== mine) return;
         syncRef.current.setReachable(true);
-        dispatch({ type: 'verified', worker });
+        const cached =
+          waiting > 0
+            ? await (await syncRef.current.roster()).get(Number(clockCode)).catch(() => null)
+            : null;
+        if (attempt.current !== mine) return;
+        const worker = reconcileWorker(answer, cached?.state ?? null, waiting);
+        dispatch({ type: 'verified', worker, at: Date.now() });
       } catch (error) {
         if (attempt.current !== mine) return;
         if (isDeviceRevoked(error)) {

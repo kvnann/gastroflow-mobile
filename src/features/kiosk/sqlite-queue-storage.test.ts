@@ -61,4 +61,40 @@ describe('sqlite queue storage', () => {
     expect(due.map((e) => e.id)).toEqual([event(1).id]);
     expect(await storage.count()).toBe(1);
   });
+
+  it('sends a row scheduled by a clock that ran a day ahead', () => {
+    return (async () => {
+      const storage = createSqliteQueueStorage(memorySqlite());
+      // Queued while the tablet clock was a day ahead, then the clock was corrected.
+      await storage.put(
+        event(1, {
+          createdAt: '2027-01-13T08:00:00.000Z',
+          nextAttemptAt: '2027-01-13T08:00:00.000Z',
+        }),
+      );
+      const due = await storage.due(new Date('2027-01-12T08:00:00.000Z'), 10);
+      expect(due.map((e) => e.id)).toEqual([event(1).id]);
+    })();
+  });
+
+  it('still waits for a normal backoff', async () => {
+    const storage = createSqliteQueueStorage(memorySqlite());
+    await storage.put(event(1, { nextAttemptAt: '2027-01-12T08:05:00.000Z' }));
+    expect(await storage.due(new Date('2027-01-12T08:00:00.000Z'), 10)).toHaveLength(0);
+  });
+
+  it('releases every row for an immediate try', async () => {
+    const storage = createSqliteQueueStorage(memorySqlite());
+    await storage.put(event(1, { nextAttemptAt: '2027-01-12T08:05:00.000Z', attempts: 2 }));
+    await storage.releaseAll(new Date('2027-01-12T08:00:00.000Z'));
+    expect(await storage.due(new Date('2027-01-12T08:00:00.000Z'), 10)).toHaveLength(1);
+  });
+
+  it('does not count a row that failed for about a day', async () => {
+    const storage = createSqliteQueueStorage(memorySqlite());
+    await storage.put(event(1));
+    await storage.put(event(2, { attempts: 288 }));
+    expect(await storage.count()).toBe(1);
+    expect(await storage.countAll()).toBe(2);
+  });
 });

@@ -13,12 +13,10 @@ import { colors, space, text } from '@/theme';
 /** Full-screen shell of the tablet: awake, no way back, store name as the hidden way out. */
 function Frame({
   storeName,
-  pendingCount,
   canExit,
   children,
 }: {
   storeName: string;
-  pendingCount: number;
   canExit: boolean;
   children: ReactNode;
 }) {
@@ -39,7 +37,6 @@ function Frame({
       {children}
       <UnpairPrompt
         visible={exitOpen}
-        pendingCount={pendingCount}
         onClose={() => {
           setExitOpen(false);
         }}
@@ -70,9 +67,8 @@ function KioskStack() {
 }
 
 function ActiveKiosk({ storeName }: { storeName: string }) {
-  const { sync } = useKioskSession();
   return (
-    <Frame storeName={storeName} pendingCount={sync.pendingCount} canExit>
+    <Frame storeName={storeName} canExit>
       <OfflineBanner />
       <View style={styles.body}>
         <KioskStack />
@@ -102,7 +98,7 @@ export default function KioskLayout() {
   }
   if (state.status === 'revoked') {
     return (
-      <Frame storeName={state.device.storeName} pendingCount={0} canExit={false}>
+      <Frame storeName={state.device.storeName} canExit={false}>
         <View style={styles.body}>
           <Stack screenOptions={{ headerShown: false, animation: 'none', gestureEnabled: false }}>
             <Stack.Screen name="revoked" />

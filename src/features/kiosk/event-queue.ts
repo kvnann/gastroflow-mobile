@@ -23,13 +23,19 @@ export interface QueueStorage {
   put(event: QueuedEvent): Promise<void>;
   remove(ids: string[]): Promise<void>;
   reschedule(id: string, nextAttemptAt: Date, attempts: number): Promise<void>;
+  /** Rows that still count as waiting: those that have not failed for about a day. */
   count(): Promise<number>;
+  countAll(): Promise<number>;
+  /** Makes every row due now (used before a verify shows server state). */
+  releaseAll(now: Date): Promise<void>;
 }
 
 export interface SyncOutcome {
   status: 'idle' | 'synced' | 'offline' | 'revoked';
   /** Events the server answered for in this call. */
   sent: number;
+  /** Events the server refused again when sent alone; they were removed. */
+  dropped: number;
   remaining: number;
   workers: KioskEventBatchResult['workers'];
   serverTime: string | null;
@@ -51,6 +57,42 @@ function bare(event: QueuedEvent): KioskEvent {
   };
 }
 
+const refusedAsWhole = (error: unknown): boolean =>
+  error instanceof ApiError && (error.status === 400 || error.status === 422);
+
+/**
+ * Sends the batch; when the server refuses it as a whole (400/422) the events go out one by one,
+ * and an event that is still refused alone is reported in `refused` (the caller removes it).
+ * Nothing here logs an event: its auth may hold a PIN.
+ */
+async function sendSplit(
+  batch: QueuedEvent[],
+  sentAt: string,
+  send: (batch: KioskEventBatch) => Promise<KioskEventBatchResult>,
+): Promise<{ answer: KioskEventBatchResult; refused: string[] }> {
+  try {
+    return { answer: await send({ sentAt, events: batch.map(bare) }), refused: [] };
+  } catch (error) {
+    if (!refusedAsWhole(error)) throw error;
+    const [only] = batch;
+    if (batch.length === 1 && only) {
+      return { answer: { results: [], serverTime: sentAt, workers: [] }, refused: [only.id] };
+    }
+    const merged: KioskEventBatchResult = { results: [], serverTime: sentAt, workers: [] };
+    const refused: string[] = [];
+    for (const queued of batch) {
+      const one = await sendSplit([queued], sentAt, send);
+      merged.results.push(...one.answer.results);
+      if (one.answer.results.length > 0) {
+        merged.serverTime = one.answer.serverTime;
+        merged.workers = one.answer.workers;
+      }
+      refused.push(...one.refused);
+    }
+    return { answer: merged, refused };
+  }
+}
+
 /**
  * Sends everything that is due, batch by batch, oldest first. An event leaves the queue only on
  * an answer that settles it. A failed call (network, 5xx, suspended business) keeps the batch and
@@ -64,6 +106,7 @@ export async function syncQueue(input: {
 }): Promise<SyncOutcome> {
   const { storage, send, now } = input;
   let sent = 0;
+  let dropped = 0;
   let status: SyncOutcome['status'] = 'idle';
   let workers: KioskEventBatchResult['workers'] = [];
   let serverTime: string | null = null;
@@ -72,11 +115,21 @@ export async function syncQueue(input: {
     const batch = await storage.due(now(), BATCH_SIZE);
     if (batch.length === 0) break;
     let answer: KioskEventBatchResult;
+    let refused: string[];
     try {
-      answer = await send({ sentAt: now().toISOString(), events: batch.map(bare) });
+      const split = await sendSplit(batch, now().toISOString(), send);
+      answer = split.answer;
+      refused = split.refused;
     } catch (error) {
       if (error instanceof ApiError && error.code === 'KIOSK_DEVICE_REVOKED') {
-        return { status: 'revoked', sent, remaining: await storage.count(), workers, serverTime };
+        return {
+          status: 'revoked',
+          sent,
+          dropped,
+          remaining: await storage.count(),
+          workers,
+          serverTime,
+        };
       }
       for (const queued of batch) {
         const attempts = queued.attempts + 1;
@@ -86,11 +139,19 @@ export async function syncQueue(input: {
           attempts,
         );
       }
-      return { status: 'offline', sent, remaining: await storage.count(), workers, serverTime };
+      return {
+        status: 'offline',
+        sent,
+        dropped,
+        remaining: await storage.count(),
+        workers,
+        serverTime,
+      };
     }
 
+    dropped += refused.length;
     const results = new Map(answer.results.map((r) => [r.id, r]));
-    const settled: string[] = [];
+    const settled: string[] = [...refused];
     for (const queued of batch) {
       const result = results.get(queued.id);
       if (
@@ -111,10 +172,10 @@ export async function syncQueue(input: {
       }
     }
     await storage.remove(settled);
-    sent += settled.length;
+    sent += settled.length - refused.length;
     status = 'synced';
     workers = answer.workers;
     serverTime = answer.serverTime;
   }
-  return { status, sent, remaining: await storage.count(), workers, serverTime };
+  return { status, sent, dropped, remaining: await storage.count(), workers, serverTime };
 }

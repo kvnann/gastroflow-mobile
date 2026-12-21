@@ -6,7 +6,9 @@ import { Button } from '@/components/button';
 import { ErrorText } from '@/components/error-text';
 import { Sheet } from '@/components/sheet';
 import { TextField } from '@/components/text-field';
-import { isDeviceRevoked, kioskErrorMessage } from './kiosk-errors';
+import { kioskErrorMessage } from './kiosk-errors';
+import { kioskQueue } from './kiosk-db';
+import { unpairTablet } from './unpair-flow';
 import { CLOCK_CODE_MAX_DIGITS, PIN_DIGITS } from './kiosk-constants';
 import { kioskApi } from './kiosk-instances';
 import { useKioskMode } from './kiosk-mode';
@@ -16,48 +18,46 @@ import { text } from '@/theme';
  * Manager code and PIN to leave kiosk mode. The server decides (`time_tracking: edit`); the
  * tablet refuses first while clock events are still waiting, because unpairing would strand them.
  */
-export function UnpairPrompt({
-  visible,
-  pendingCount,
-  onClose,
-}: {
-  visible: boolean;
-  pendingCount: number;
-  onClose: () => void;
-}) {
+export function UnpairPrompt({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t } = useTranslation(['kiosk', 'app', 'common', 'errors']);
   const { leave, markRevoked } = useKioskMode();
   const [clockCode, setClockCode] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Events that would be lost; set once the server accepted the manager. */
+  const [discard, setDiscard] = useState<number | null>(null);
 
   const close = (): void => {
     setClockCode('');
     setPin('');
     setError(null);
+    setDiscard(null);
+    setBusy(false);
     onClose();
   };
 
   const submit = async (): Promise<void> => {
     if (busy) return;
-    if (pendingCount > 0) {
-      setError(t('app:kiosk.exit.pending', { count: pendingCount }));
-      return;
-    }
     setBusy(true);
     setError(null);
     try {
-      await kioskApi.call(endpoints.kiosk.unpair, {
-        body: { clockCode: Number(clockCode), pin },
+      const result = await unpairTablet({
+        unpair: async () => {
+          await kioskApi.call(endpoints.kiosk.unpair, {
+            body: { clockCode: Number(clockCode), pin },
+          });
+        },
+        pendingCount: async () => (await kioskQueue()).count(),
       });
-      await leave();
+      setPin('');
+      if (result.kind === 'done') await leave();
+      else {
+        setDiscard(result.count);
+        setBusy(false);
+      }
     } catch (caught) {
       setPin('');
-      if (isDeviceRevoked(caught)) {
-        await markRevoked();
-        return;
-      }
       setError(
         caught instanceof ApiError && caught.code === 'FORBIDDEN'
           ? t('kiosk:exit.denied')
@@ -67,6 +67,33 @@ export function UnpairPrompt({
     }
   };
 
+  if (discard !== null) {
+    return (
+      <Sheet visible={visible} title={t('kiosk:exit.title')} onClose={close} testID="kiosk-exit">
+        <Text style={text.body} testID="kiosk-exit-discard">
+          {t('app:kiosk.exit.discard', { count: discard })}
+        </Text>
+        <Button
+          label={t('app:kiosk.exit.discardConfirm')}
+          loading={busy}
+          onPress={() => {
+            setBusy(true);
+            void leave();
+          }}
+          testID="kiosk-exit-discard-confirm"
+        />
+        <Button
+          label={t('app:kiosk.exit.cancel')}
+          variant="link"
+          onPress={() => {
+            // The server has already released the tablet, so it can only wait to be paired again.
+            close();
+            void markRevoked();
+          }}
+        />
+      </Sheet>
+    );
+  }
   return (
     <Sheet visible={visible} title={t('kiosk:exit.title')} onClose={close} testID="kiosk-exit">
       <Text style={text.body}>{t('kiosk:exit.prompt')}</Text>

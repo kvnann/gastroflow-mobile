@@ -1,5 +1,6 @@
 import { kioskEventAuthSchema } from '@kvnann/gastroflow-contracts';
 import type { QueuedEvent, QueueStorage } from './event-queue';
+import { FUTURE_ROW_GRACE_SECONDS, MAX_ATTEMPTS } from './kiosk-constants';
 
 export type SqlValue = string | number | null;
 
@@ -59,9 +60,15 @@ export function createSqliteQueueStorage(db: SqlDb): QueueStorage {
   return {
     async due(now, limit) {
       const rows = await db.getAllAsync<Row>(
-        // rowid breaks ties between events made in the same millisecond.
-        'SELECT * FROM kiosk_queue WHERE next_attempt_at <= ? ORDER BY created_at, rowid LIMIT ?',
-        [now.toISOString(), limit],
+        // rowid breaks ties between events made in the same millisecond. A row scheduled further
+        // ahead than any backoff was written by a clock that has since been corrected: it is due.
+        `SELECT * FROM kiosk_queue WHERE next_attempt_at <= ? OR next_attempt_at > ?
+         ORDER BY created_at, rowid LIMIT ?`,
+        [
+          now.toISOString(),
+          new Date(now.getTime() + FUTURE_ROW_GRACE_SECONDS * 1000).toISOString(),
+          limit,
+        ],
       );
       const events: QueuedEvent[] = [];
       const corrupt: string[] = [];
@@ -115,10 +122,20 @@ export function createSqliteQueueStorage(db: SqlDb): QueueStorage {
     },
     async count() {
       const row = await db.getFirstAsync<{ n: number }>(
+        'SELECT count(*) AS n FROM kiosk_queue WHERE attempts < ?',
+        [MAX_ATTEMPTS],
+      );
+      return row?.n ?? 0;
+    },
+    async countAll() {
+      const row = await db.getFirstAsync<{ n: number }>(
         'SELECT count(*) AS n FROM kiosk_queue',
         [],
       );
       return row?.n ?? 0;
+    },
+    async releaseAll(now) {
+      await db.runAsync('UPDATE kiosk_queue SET next_attempt_at = ?', [now.toISOString()]);
     },
   };
 }

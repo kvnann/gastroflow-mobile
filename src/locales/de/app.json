@@ -141,19 +141,25 @@
     "pairLink": "Als Stempeluhr einrichten",
     "pairing": {
       "code": "Kopplungscode",
-      "back": "Zurück zur Anmeldung"
+      "back": "Zurück zur Anmeldung",
+      "otherStore_one": "{{count}} nicht übertragene Stempelung gehört zu einem anderen Standort und wird verworfen.",
+      "otherStore_other": "{{count}} nicht übertragene Stempelungen gehören zu einem anderen Standort und werden verworfen.",
+      "otherStoreConfirm": "Verwerfen und koppeln"
     },
     "revoked": {
       "title": "Tablet gesperrt",
       "pending_one": "{{count}} Stempelung wartet noch auf die Übertragung und wird gesendet, sobald das Tablet neu gekoppelt ist.",
       "pending_other": "{{count}} Stempelungen warten noch auf die Übertragung und werden gesendet, sobald das Tablet neu gekoppelt ist.",
-      "repair": "Neu koppeln"
+      "repair": "Neu koppeln",
+      "exit": "Kiosk beenden",
+      "exitConfirm": "Verwerfen und beenden"
     },
     "exit": {
       "submit": "Kiosk beenden",
       "cancel": "Abbrechen",
-      "pending_one": "{{count}} Stempelung ist noch nicht übertragen. Bitte erst mit dem Netz verbinden.",
-      "pending_other": "{{count}} Stempelungen sind noch nicht übertragen. Bitte erst mit dem Netz verbinden."
+      "discard_one": "{{count}} Stempelung ist noch nicht übertragen und geht verloren, wenn das Tablet jetzt beendet wird.",
+      "discard_other": "{{count}} Stempelungen sind noch nicht übertragen und gehen verloren, wenn das Tablet jetzt beendet wird.",
+      "discardConfirm": "Verwerfen und beenden"
     },
     "unknownClockCode": "Stempelcode unbekannt",
     "ticketExpired": "Die Freigabe ist abgelaufen. Bitte geben Sie Code und PIN erneut ein.",

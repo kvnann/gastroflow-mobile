@@ -6,6 +6,7 @@ import {
   initialKioskFlow,
   kioskFlowReducer,
   needsIdleReturn,
+  reconcileWorker,
   returnDelayMs,
   type KioskFlowEvent,
   type KioskFlowState,
@@ -21,6 +22,8 @@ const worker: KioskWorker = {
   ticket: 'ticket-abc',
   ticketExpiresAt: '2027-01-12T10:05:00.000Z',
 };
+
+const VERIFIED_AT = Date.parse('2027-01-12T10:00:00.000Z');
 
 const run = (events: KioskFlowEvent[], from: KioskFlowState = initialKioskFlow): KioskFlowState =>
   events.reduce(kioskFlowReducer, from);
@@ -58,8 +61,13 @@ describe('keypad entry', () => {
 
 describe('verify results', () => {
   it('shows the worker online and drops the PIN', () => {
-    const state = run([{ type: 'verified', worker }], entered());
-    expect(state).toEqual({ step: 'worker', clockCode: '1001', worker });
+    const state = run([{ type: 'verified', worker, at: VERIFIED_AT }], entered());
+    expect(state).toEqual({
+      step: 'worker',
+      clockCode: '1001',
+      worker,
+      verifiedAt: VERIFIED_AT,
+    });
     expect(JSON.stringify(state)).not.toContain('7391');
   });
 
@@ -111,7 +119,7 @@ describe('verify results', () => {
   });
 
   it('ignores results that arrive when no verification runs', () => {
-    expect(run([{ type: 'verified', worker }])).toEqual(initialKioskFlow);
+    expect(run([{ type: 'verified', worker, at: VERIFIED_AT }])).toEqual(initialKioskFlow);
   });
 
   it('starts a fresh entry with the next digit after an error or lock', () => {
@@ -132,7 +140,7 @@ describe('verify results', () => {
 });
 
 describe('actions', () => {
-  const online = run([{ type: 'verified', worker }], entered());
+  const online = run([{ type: 'verified', worker, at: VERIFIED_AT }], entered());
   const offline = run(
     [{ type: 'offlineWorker', member: { firstName: 'Tom', state: 'out' } }],
     entered(),
@@ -194,14 +202,54 @@ describe('actions', () => {
   });
 });
 
+describe('ticket window under clock skew', () => {
+  // The server issues the ticket for 300 s from ITS clock; the tablet only measures elapsed time.
+  const cases = [
+    ['6 minutes fast', 6 * 60_000 + 1_000],
+    ['6 minutes slow', -6 * 60_000],
+    ['a day ahead', 24 * 3_600_000],
+  ] as const;
+  for (const [name, skew] of cases) {
+    it(`accepts a start 10 s after verify on a tablet that is ${name}`, () => {
+      const at = Date.parse('2027-01-12T08:00:00.000Z') + skew;
+      const out = { ...worker, state: 'out' as const, allowed: ['start' as const] };
+      const state = run([{ type: 'verified', worker: out, at }], entered());
+      const event = actionEvent(state, 'start', new Date(at + 10_000), 'id');
+      expect(event?.auth).toEqual({ kind: 'ticket', ticket: 'ticket-abc' });
+      expect(actionEvent(state, 'start', new Date(at + 301_000), 'id')).toBeNull();
+    });
+  }
+});
+
+describe('reconcileWorker', () => {
+  it('keeps the server state when nothing is waiting on this tablet', () => {
+    expect(
+      reconcileWorker({ ...worker, state: 'out', allowed: ['start'] }, 'working', 0).allowed,
+    ).toEqual(['start']);
+  });
+
+  it("offers what follows the tablet's own unsent start, not a second start", () => {
+    const behind = { ...worker, state: 'out' as const, allowed: ['start' as const] };
+    const shown = reconcileWorker(behind, 'working', 1);
+    expect(shown.state).toBe('working');
+    expect(shown.allowed).toEqual(['pause', 'end']);
+  });
+
+  it('falls back to the server state for an unknown worker', () => {
+    expect(reconcileWorker(worker, null, 2)).toBe(worker);
+  });
+});
+
 describe('return delay', () => {
   it('is 3 seconds after a confirmed action and 10 seconds otherwise', () => {
     const confirmed = run(
       [{ type: 'acted', actionType: 'end', occurredAt: 'x' }],
-      run([{ type: 'verified', worker }], entered()),
+      run([{ type: 'verified', worker, at: VERIFIED_AT }], entered()),
     );
     expect(returnDelayMs(confirmed)).toBe(3_000);
-    expect(returnDelayMs(run([{ type: 'verified', worker }], entered()))).toBe(10_000);
+    expect(returnDelayMs(run([{ type: 'verified', worker, at: VERIFIED_AT }], entered()))).toBe(
+      10_000,
+    );
     expect(returnDelayMs(run(digits('12')))).toBe(10_000);
   });
 });
@@ -210,7 +258,7 @@ describe('reset', () => {
   it('returns to an empty keypad from every step', () => {
     const steps = [
       entered(),
-      run([{ type: 'verified', worker }], entered()),
+      run([{ type: 'verified', worker, at: VERIFIED_AT }], entered()),
       run([{ type: 'offlineWorker', member: { firstName: 'Tom', state: 'out' } }], entered()),
       { step: 'confirmed', type: 'end', firstName: 'Lena', occurredAt: 'x' } as const,
     ];
@@ -221,6 +269,8 @@ describe('reset', () => {
   it('counts everything but an untouched keypad as needing the idle return', () => {
     expect(needsIdleReturn(initialKioskFlow)).toBe(false);
     expect(needsIdleReturn(run(digits('1')))).toBe(true);
-    expect(needsIdleReturn(run([{ type: 'verified', worker }], entered()))).toBe(true);
+    expect(needsIdleReturn(run([{ type: 'verified', worker, at: VERIFIED_AT }], entered()))).toBe(
+      true,
+    );
   });
 });

@@ -5,13 +5,16 @@ import { Text } from 'react-native';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { kioskQueue } from '@/features/kiosk/kiosk-db';
+import { useKioskMode } from '@/features/kiosk/kiosk-mode';
 import { text } from '@/theme';
 
 /** The server no longer knows this tablet. Its token is already gone; only pairing again helps. */
 export default function RevokedScreen() {
   const { t } = useTranslation(['errors', 'app']);
   const router = useRouter();
+  const { leave } = useKioskMode();
   const [pending, setPending] = useState(0);
+  const [confirming, setConfirming] = useState(false);
   useEffect(() => {
     void kioskQueue()
       .then((queue) => queue.count())
@@ -36,6 +39,28 @@ export default function RevokedScreen() {
         }}
         testID="kiosk-repair"
       />
+      {confirming ? (
+        <>
+          <Text style={text.body}>{t('app:kiosk.exit.discard', { count: pending })}</Text>
+          <Button
+            label={t('app:kiosk.revoked.exitConfirm')}
+            variant="secondary"
+            onPress={() => void leave()}
+            testID="kiosk-revoked-exit-confirm"
+          />
+        </>
+      ) : (
+        <Button
+          label={t('app:kiosk.revoked.exit')}
+          variant="link"
+          onPress={() => {
+            // Nothing is lost by accident: with events waiting the second tap is an explicit confirm.
+            if (pending === 0) void leave();
+            else setConfirming(true);
+          }}
+          testID="kiosk-revoked-exit"
+        />
+      )}
     </Screen>
   );
 }

@@ -33,6 +33,11 @@ function memoryStorage(): QueueStorage & { rows: Map<string, QueuedEvent> } {
       return Promise.resolve();
     },
     count: () => Promise.resolve(rows.size),
+    countAll: () => Promise.resolve(rows.size),
+    releaseAll: (now) => {
+      for (const [id, row] of rows) rows.set(id, { ...row, nextAttemptAt: now.toISOString() });
+      return Promise.resolve();
+    },
   };
 }
 
@@ -249,6 +254,45 @@ describe('syncQueue', () => {
       send: () => Promise.reject(new Error('must not be called')),
     });
     expect(result).toMatchObject({ status: 'idle', sent: 0, remaining: 0, serverTime: null });
+  });
+});
+
+describe('a batch the server refuses as a whole', () => {
+  const refuse = (): ApiError => new ApiError(422, 'VALIDATION_FAILED');
+
+  it('is resent one by one and only the event that is still refused is dropped', async () => {
+    const storage = memoryStorage();
+    for (const n of [1, 2, 3]) await storage.put(event(n));
+    const sent: string[][] = [];
+    const bad = event(2).id;
+    const result = await syncQueue({
+      storage,
+      now: () => T0,
+      send: (batch) => {
+        sent.push(batch.events.map((e) => e.id));
+        if (batch.events.some((e) => e.id === bad)) return Promise.reject(refuse());
+        return Promise.resolve(answer(batch.events.map((e) => ok(e.id))));
+      },
+    });
+    expect(sent).toEqual([[event(1).id, bad, event(3).id], [event(1).id], [bad], [event(3).id]]);
+    expect(result).toMatchObject({ status: 'synced', sent: 2, dropped: 1, remaining: 0 });
+    expect(storage.rows.size).toBe(0);
+  });
+
+  it('keeps everything when the single resend fails for another reason', async () => {
+    const storage = memoryStorage();
+    await storage.put(event(1));
+    await storage.put(event(2));
+    let calls = 0;
+    const result = await syncQueue({
+      storage,
+      now: () => T0,
+      send: () => {
+        calls += 1;
+        return Promise.reject(calls === 1 ? refuse() : new ApiError(0, 'NETWORK_ERROR'));
+      },
+    });
+    expect(result).toMatchObject({ status: 'offline', dropped: 0, remaining: 2 });
   });
 });
 

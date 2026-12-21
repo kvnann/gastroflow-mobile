@@ -17,7 +17,8 @@
     "openShifts": "Offene Schichten ({{count}})",
     "claims": "Schichtanfragen ({{count}})",
     "availabilityDue": "Verfügbarkeit bis {{deadline}}",
-    "vacationLeft": "Urlaub: noch {{days}}"
+    "vacationLeft": "Urlaub: noch {{days}}",
+    "thisMonth": "Diesen Monat {{hours}}"
   },
   "day": {
     "tomorrow": "Morgen",
@@ -158,5 +159,10 @@
     "ticketExpired": "Die Freigabe ist abgelaufen. Bitte geben Sie Code und PIN erneut ein.",
     "notSaved": "Die Stempelung konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "clockOff": "Die Uhr dieses Tablets weicht um {{minutes}} Minuten von der Serverzeit ab. Bitte Datum und Uhrzeit prüfen."
+  },
+  "myHours": {
+    "approvedUnplanned": "Ungeplant, genehmigt",
+    "pendingUnplanned": "Ungeplant, zu prüfen",
+    "locked": "Monat abgeschlossen"
   }
 }

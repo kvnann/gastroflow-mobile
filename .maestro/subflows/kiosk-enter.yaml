@@ -1,0 +1,20 @@
+# Types a clock code (three digits) and a PIN on the kiosk keypad. Env: CODE, PIN.
+appId: dev.gastroflow.local
+---
+- evalScript: ${output.c = CODE.split(''); output.p = PIN.split('')}
+- tapOn:
+    id: kiosk-key-${output.c[0]}
+- tapOn:
+    id: kiosk-key-${output.c[1]}
+- tapOn:
+    id: kiosk-key-${output.c[2]}
+- tapOn:
+    id: kiosk-next
+- tapOn:
+    id: kiosk-key-${output.p[0]}
+- tapOn:
+    id: kiosk-key-${output.p[1]}
+- tapOn:
+    id: kiosk-key-${output.p[2]}
+- tapOn:
+    id: kiosk-key-${output.p[3]}

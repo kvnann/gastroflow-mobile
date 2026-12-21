@@ -1,0 +1,18 @@
+# Run: maestro test -e PASSWORD=<development password> .maestro/my-hours.yaml
+# Signs in as Lena and opens My hours from the home card (the seed clocks her in on past shifts).
+appId: dev.gastroflow.local
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: lena@example.com
+- tapOn:
+    id: home-my-hours-open
+- assertVisible:
+    id: my-hours-month
+- assertVisible:
+    id: my-hours-totals
+- tapOn:
+    id: my-hours-previous
+- assertVisible:
+    id: my-hours-totals

@@ -17,7 +17,8 @@
     "openShifts": "Open shifts ({{count}})",
     "claims": "Shift requests ({{count}})",
     "availabilityDue": "Availability due {{deadline}}",
-    "vacationLeft": "Vacation: {{days}} left"
+    "vacationLeft": "Vacation: {{days}} left",
+    "thisMonth": "This month {{hours}}"
   },
   "day": {
     "tomorrow": "Tomorrow",
@@ -158,5 +159,10 @@
     "ticketExpired": "The approval has expired. Please enter code and PIN again.",
     "notSaved": "The clock entry could not be saved. Please try again.",
     "clockOff": "This tablet's clock is {{minutes}} minutes off the server time. Please check date and time."
+  },
+  "myHours": {
+    "approvedUnplanned": "Unplanned, approved",
+    "pendingUnplanned": "Unplanned, to be reviewed",
+    "locked": "Month closed"
   }
 }

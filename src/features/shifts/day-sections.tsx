@@ -16,6 +16,8 @@ interface DaySectionsProps<T> {
   header?: ReactNode;
   /** Shown instead of the list when there is nothing to show. */
   empty?: ReactNode;
+  /** Text appended to a day's heading, e.g. its total. */
+  headingSuffix?: (date: string) => string | null;
 }
 
 /** Shifts sectioned by store-local day with pull to refresh; the shell of "My shifts" and the store plan. */
@@ -28,6 +30,7 @@ export function DaySections<T>({
   onRefresh,
   header,
   empty,
+  headingSuffix,
 }: DaySectionsProps<T>) {
   const locale = useLocale();
   return (
@@ -39,6 +42,7 @@ export function DaySections<T>({
         renderSectionHeader={({ section }) => (
           <Text style={[text.label, styles.heading]} accessibilityRole="header">
             {formatDayHeading(section.date, locale, today)}
+            {headingSuffix?.(section.date) ?? ''}
           </Text>
         )}
         ItemSeparatorComponent={Gap}

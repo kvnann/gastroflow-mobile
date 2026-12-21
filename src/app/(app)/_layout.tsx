@@ -32,6 +32,7 @@ export default function AppLayout() {
     'notifications',
     'availability',
     'absences',
+    'timeTracking',
   ]);
   if (state.status === 'anonymous') return <SignedOutRedirect />;
   if (state.status === 'offline') return <Redirect href="/offline" />;
@@ -56,6 +57,7 @@ export default function AppLayout() {
         options={{ title: t('availability:form.title') }}
       />
       <Stack.Screen name="vacation" options={{ title: t('absences:balance.title') }} />
+      <Stack.Screen name="my-hours" options={{ title: t('timeTracking:myHours.title') }} />
       <Stack.Screen
         name="shift/[shiftId]"
         // A native sheet over the current screen: the iOS page sheet, Android's bottom sheet.

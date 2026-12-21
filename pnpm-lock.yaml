@@ -12,17 +12,17 @@ importers:
         specifier: 15.1.1
         version: 15.1.1(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@kvnann/gastroflow-contracts':
-        specifier: 0.9.1
-        version: 0.9.1(zod@4.6.7)
+        specifier: 0.10.0
+        version: 0.10.0(zod@4.6.7)
       '@kvnann/gastroflow-domain':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@kvnann/gastroflow-i18n':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@kvnann/gastroflow-ui-tokens':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@react-native/metro-config':
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.19)
@@ -38,6 +38,9 @@ importers:
       expo-constants:
         specifier: 58.0.16
         version: 58.0.16(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(typescript@6.0.3)
+      expo-crypto:
+        specifier: 58.0.9
+        version: 58.0.9(expo@58.1.4)
       expo-device:
         specifier: 58.0.5
         version: 58.0.5(expo@58.1.4)
@@ -53,6 +56,9 @@ importers:
       expo-haptics:
         specifier: 58.0.8
         version: 58.0.8(expo@58.1.4)
+      expo-keep-awake:
+        specifier: 58.0.4
+        version: 58.0.4(expo@58.1.4)(react@19.3.0)
       expo-linear-gradient:
         specifier: 58.0.4
         version: 58.0.4(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -74,6 +80,9 @@ importers:
       expo-splash-screen:
         specifier: 58.0.15
         version: 58.0.15(expo@58.1.4)(typescript@6.0.3)
+      expo-sqlite:
+        specifier: 58.0.19
+        version: 58.0.19(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       expo-status-bar:
         specifier: 58.0.6
         version: 58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -115,8 +124,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@kvnann/gastroflow-config':
-        specifier: 0.9.1
-        version: 0.9.1(eslint@10.16.0)(prettier@3.10.2)(typescript@6.0.3)
+        specifier: 0.10.0
+        version: 0.10.0(eslint@10.16.0)(prettier@3.10.2)(typescript@6.0.3)
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
@@ -856,26 +865,26 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@kvnann/gastroflow-config@0.9.1':
-    resolution: {integrity: sha512-rbAJVr4kr53sfvjTYt5zjycb21bJLQuZ7za1Ysbl7VlTZOHNZIToF8mJDqTzyN2N18I6A2sF1oJMXsDkE7g3og==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-config/0.9.1/e57833ac24b5f8b47d19086df607552aa94f045a}
+  '@kvnann/gastroflow-config@0.10.0':
+    resolution: {integrity: sha512-SBx6CFOdeR9uEK1tJGlbcd/C/MmH86NTGU0LnNpnJeuJkdC/3EHoPy5xd+o0CD+BkMIwfsvK5hWr7Dzg2E3Jcg==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-config/0.10.0/67e6a44f2312fcfd6a2a5eac74af5a5a1cd3fe0e}
     peerDependencies:
       eslint: ^10.0.0
       prettier: ^3.0.0
       typescript: '>=5.4.0 <6.1.0'
 
-  '@kvnann/gastroflow-contracts@0.9.1':
-    resolution: {integrity: sha512-uAw0js1UuG4AJWlIZnDGQMQZX6GkYZX8OwRL09xuUYRs5NZmULgZg/NwSqB7pKGJSHCTEMsqbs3t9pwuccObuQ==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-contracts/0.9.1/50532aa30df31b356f628abb3baf5eb5bee5562c}
+  '@kvnann/gastroflow-contracts@0.10.0':
+    resolution: {integrity: sha512-TOGH2lGZe3fnDc+a3X3mpfCx1dbHtOofSdanoJ6YY2W9eheUgtCVfZFCJ/DN39XmSX3UYQv5ApC0DMEJbvWa1g==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-contracts/0.10.0/f6a681cb6902edccfea9d20050cb400c9ec9ecf9}
     peerDependencies:
       zod: ^4.0.0
 
-  '@kvnann/gastroflow-domain@0.9.1':
-    resolution: {integrity: sha512-U2lQaQmpZQipX7hj1jGiDZYqBk8aCGFmckO22XmXj95c4vf2aonDduCKSBAd0tvDAX/b/grF/pQBLERfySeYjA==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-domain/0.9.1/0231aa48310d79ea9fca25d33e119c0059fa0271}
+  '@kvnann/gastroflow-domain@0.10.0':
+    resolution: {integrity: sha512-IXW1rtpxuCuKto/7pspuCchLgybYfiK3bBzC4hpWy8QOM/oPzOvzciUqm9aLwSwJyESFfx0NiXupWVWuIw8Msg==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-domain/0.10.0/0eca6aeb7c5c09a1547d722e9bb64621e02b1cbb}
 
-  '@kvnann/gastroflow-i18n@0.9.1':
-    resolution: {integrity: sha512-hTYaTs6bSJAZvwirO3IwJ2oDuu6HlsW02zQdYYEs30nndUjAO4Kx3a5efY1HDFmW4BYb9IOigAvhZ95IwQVq1w==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-i18n/0.9.1/a2441a084b49d3a039264fb1989017e77da9a5a7}
+  '@kvnann/gastroflow-i18n@0.10.0':
+    resolution: {integrity: sha512-M7hO6FwAetpuVgrV39rXgSERkHlR6thy4qlxXBvUl1SFW63dPNe7XA5zY8+ig7AL6UYVu9sjiDmkV0CcN5tCxQ==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-i18n/0.10.0/f571b4c110ed24d5118dc56f3caa30445e9ed3e4}
 
-  '@kvnann/gastroflow-ui-tokens@0.9.1':
-    resolution: {integrity: sha512-okR8fb0zWFOTbjdXGHDqPR7m+oqSt4oBcBNPB1jrBRVt+/cIri1y7f3C9N20Y3Ys7vIAPBqUjmOYgj5HmZLEiA==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-ui-tokens/0.9.1/3d771f5132e6d2ab8cbeca702f102e87a9b65f40}
+  '@kvnann/gastroflow-ui-tokens@0.10.0':
+    resolution: {integrity: sha512-yowI3+8AVAtTvTlFz9Hpc8CSCky0pUZLZd1nGRk/RnDv36NXeot1KrtxCFGTwHR284ClKgD0CdzDPkpecJ685w==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-ui-tokens/0.10.0/64935f524444b8d933ea3fb84a687dcdf57d088c}
 
   '@noxcturnal/noxcturnal-darwin-arm64@0.2.3':
     resolution: {integrity: sha512-dgsKMmPAQ4NNmQm008jPRRQ5TB4s6s4CpQSJi9G2s+0DutGZLkpTqsmJIKZXWFzFnxZidkVkHwtKlMF3awXU0w==}
@@ -1524,6 +1533,9 @@ packages:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
 
+  await-lock@2.2.2:
+    resolution: {integrity: sha512-aDczADvlvTGajTDjcjpJMqRkOF6Qdz3YbPZm/PyW6tKPkx2hlYBzxMhEywM/tU72HrVZjgl5VCdRuMlA7pZ8Gw==}
+
   babel-plugin-polyfill-corejs2@0.4.17:
     resolution: {integrity: sha512-aTyf30K/rqAsNwN76zYrdtx8obu0E4KoUME29B1xj+B3WxgvWkp943vYQ+z8Mv3lw9xHXMHpvSPOBxzAkIa94w==}
     peerDependencies:
@@ -1924,6 +1936,11 @@ packages:
       expo: '*'
       react-native: '*'
 
+  expo-crypto@58.0.9:
+    resolution: {integrity: sha512-+3IFQfHZKpGBxdtKQuCGB24HfnL7ZPq1HAVTjlO5LXwu+cqt4dvgRIDrCs07HPMj+a+ZRQnVrKDbXoo1Yq+PxQ==}
+    peerDependencies:
+      expo: '*'
+
   expo-device@58.0.5:
     resolution: {integrity: sha512-GNyaHPwoiI/z2SGR14R6d9J7hFSW2JabZieJtC3l6/LO2mJYVCbhEsQ7/1ljGBeTUnFFWHcFLccdaWEhOWtaQQ==}
     peerDependencies:
@@ -2076,6 +2093,13 @@ packages:
     resolution: {integrity: sha512-yPgRWGhmhdbvF7kVPOymQXtiB6l3yuDYaGM24wQY39QYPDXk004CZul2f0DWZxJwgKcmPKC65LbBrcosqnmmxQ==}
     peerDependencies:
       expo: '*'
+
+  expo-sqlite@58.0.19:
+    resolution: {integrity: sha512-h9BHTXQFdl/u41W6J8ftFQcxCn2D8AWSdi3hBDOeoMc+da+emEVWwQZJ98z8Q4LPyYt/icgYcHUAmr3FfIghyg==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
 
   expo-status-bar@58.0.6:
     resolution: {integrity: sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag==}
@@ -4488,7 +4512,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@kvnann/gastroflow-config@0.9.1(eslint@10.16.0)(prettier@3.10.2)(typescript@6.0.3)':
+  '@kvnann/gastroflow-config@0.10.0(eslint@10.16.0)(prettier@3.10.2)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.16.0)
       eslint: 10.16.0
@@ -4501,16 +4525,16 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@kvnann/gastroflow-contracts@0.9.1(zod@4.6.7)':
+  '@kvnann/gastroflow-contracts@0.10.0(zod@4.6.7)':
     dependencies:
-      '@kvnann/gastroflow-domain': 0.9.1
+      '@kvnann/gastroflow-domain': 0.10.0
       zod: 4.6.7
 
-  '@kvnann/gastroflow-domain@0.9.1': {}
+  '@kvnann/gastroflow-domain@0.10.0': {}
 
-  '@kvnann/gastroflow-i18n@0.9.1': {}
+  '@kvnann/gastroflow-i18n@0.10.0': {}
 
-  '@kvnann/gastroflow-ui-tokens@0.9.1': {}
+  '@kvnann/gastroflow-ui-tokens@0.10.0': {}
 
   '@noxcturnal/noxcturnal-darwin-arm64@0.2.3':
     optional: true
@@ -5124,6 +5148,8 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
+  await-lock@2.2.2: {}
+
   babel-plugin-polyfill-corejs2@0.4.17(@babel/core@7.29.19):
     dependencies:
       '@babel/compat-data': 7.29.17
@@ -5562,6 +5588,10 @@ snapshots:
       - supports-color
       - typescript
 
+  expo-crypto@58.0.9(expo@58.1.4):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.19)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
   expo-device@58.0.5(expo@58.1.4):
     dependencies:
       expo: 58.1.4(@babel/core@7.29.19)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -5719,6 +5749,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
+
+  expo-sqlite@58.0.19(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      await-lock: 2.2.2
+      expo: 58.1.4(@babel/core@7.29.19)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0)
 
   expo-status-bar@58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0):
     dependencies:

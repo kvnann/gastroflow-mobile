@@ -88,8 +88,9 @@ export function inboxRoute(n: RenderableNotification, businessId: string): Notif
     case 'absence.recorded':
     case 'absence.cancelled':
       return { pathname: '/vacation' };
-    // Managers approve on the web; the inbox row has nothing to open.
+    // Managers approve and correct on the web; the inbox row has nothing to open.
     case 'absence.requested':
+    case 'time_correction.created':
       return { pathname: '/notifications' };
     case 'schedule_run.finished':
       return { pathname: '/' };

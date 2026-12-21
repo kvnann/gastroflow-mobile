@@ -135,5 +135,24 @@
       "START_IN_PAST": "You can only report sick from today on.",
       "RANGE": "The end date must not be before the start date."
     }
+  },
+  "kiosk": {
+    "pairLink": "Set up as time clock",
+    "pairing": {
+      "code": "Pairing code",
+      "back": "Back to sign in"
+    },
+    "revoked": {
+      "title": "Tablet blocked",
+      "pending_one": "{{count}} clock entry is still waiting to be sent and goes out once the tablet is paired again.",
+      "pending_other": "{{count}} clock entries are still waiting to be sent and go out once the tablet is paired again.",
+      "repair": "Pair again"
+    },
+    "exit": {
+      "submit": "Leave kiosk mode",
+      "cancel": "Cancel",
+      "pending_one": "{{count}} clock entry has not been sent yet. Please connect to the network first.",
+      "pending_other": "{{count}} clock entries have not been sent yet. Please connect to the network first."
+    }
   }
 }

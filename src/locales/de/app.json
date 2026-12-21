@@ -135,5 +135,24 @@
       "START_IN_PAST": "Du kannst dich nur ab heute krank melden.",
       "RANGE": "Das Enddatum darf nicht vor dem Startdatum liegen."
     }
+  },
+  "kiosk": {
+    "pairLink": "Als Stempeluhr einrichten",
+    "pairing": {
+      "code": "Kopplungscode",
+      "back": "Zurück zur Anmeldung"
+    },
+    "revoked": {
+      "title": "Tablet gesperrt",
+      "pending_one": "{{count}} Stempelung wartet noch auf die Übertragung und wird gesendet, sobald das Tablet neu gekoppelt ist.",
+      "pending_other": "{{count}} Stempelungen warten noch auf die Übertragung und werden gesendet, sobald das Tablet neu gekoppelt ist.",
+      "repair": "Neu koppeln"
+    },
+    "exit": {
+      "submit": "Kiosk beenden",
+      "cancel": "Abbrechen",
+      "pending_one": "{{count}} Stempelung ist noch nicht übertragen. Bitte erst mit dem Netz verbinden.",
+      "pending_other": "{{count}} Stempelungen sind noch nicht übertragen. Bitte erst mit dem Netz verbinden."
+    }
   }
 }

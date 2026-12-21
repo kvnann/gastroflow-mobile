@@ -117,6 +117,14 @@ export function notificationText(
         reason === null ? t(key('body'), common) : t(key('body_withReason'), { ...common, reason }),
     };
   }
+  if (n.type === 'time_correction.created') {
+    const { memberName, workDate, postLock, reason } = n.payload;
+    const params = { storeName, memberName, date: formatDate(workDate, locale, timeZone), reason };
+    return {
+      title: t(key('title'), params),
+      body: t(key(postLock ? 'body_postLock' : 'body'), params),
+    };
+  }
   const slot = n.payload;
   const common = {
     storeName,

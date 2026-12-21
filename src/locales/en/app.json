@@ -153,6 +153,10 @@
       "cancel": "Cancel",
       "pending_one": "{{count}} clock entry has not been sent yet. Please connect to the network first.",
       "pending_other": "{{count}} clock entries have not been sent yet. Please connect to the network first."
-    }
+    },
+    "unknownClockCode": "Clock code not known",
+    "ticketExpired": "The approval has expired. Please enter code and PIN again.",
+    "notSaved": "The clock entry could not be saved. Please try again.",
+    "clockOff": "This tablet's clock is {{minutes}} minutes off the server time. Please check date and time."
   }
 }

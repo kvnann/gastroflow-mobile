@@ -153,6 +153,10 @@
       "cancel": "Abbrechen",
       "pending_one": "{{count}} Stempelung ist noch nicht übertragen. Bitte erst mit dem Netz verbinden.",
       "pending_other": "{{count}} Stempelungen sind noch nicht übertragen. Bitte erst mit dem Netz verbinden."
-    }
+    },
+    "unknownClockCode": "Stempelcode unbekannt",
+    "ticketExpired": "Die Freigabe ist abgelaufen. Bitte geben Sie Code und PIN erneut ein.",
+    "notSaved": "Die Stempelung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "clockOff": "Die Uhr dieses Tablets weicht um {{minutes}} Minuten von der Serverzeit ab. Bitte Datum und Uhrzeit prüfen."
   }
 }

@@ -20,3 +20,8 @@ export function kioskErrorMessage(t: TFunction, error: unknown): string {
   }
   return errorMessage(t, error);
 }
+
+/** The server could not be reached (or is down behind a gateway): the tablet may work offline. */
+export function isOfflineFailure(error: unknown): boolean {
+  return error instanceof ApiError && (error.code === 'NETWORK_ERROR' || error.status >= 500);
+}

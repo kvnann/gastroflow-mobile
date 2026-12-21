@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { clearKioskData } from './kiosk-db';
 import { deviceStore } from './kiosk-instances';
 
 export type KioskModeState =
@@ -59,18 +60,23 @@ export function KioskModeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const enter = useCallback(async (token: string, device: KioskDeviceContext): Promise<void> => {
+    // A tablet paired to another store must not show the old store's roster.
+    await clearKioskData({ queue: false }).catch(() => undefined);
     await deviceStore.save(token, device);
     setState({ status: 'kiosk', device });
   }, []);
 
   const leave = useCallback(async (): Promise<void> => {
     await deviceStore.clear();
+    await clearKioskData({ queue: true }).catch(() => undefined);
     setState({ status: 'worker' });
   }, []);
 
   const markRevoked = useCallback(async (): Promise<void> => {
     const device = await deviceStore.loadRevoked();
     await deviceStore.revoke();
+    // The queue stays (its events may still reach the server after re-pairing); the staff names go.
+    await clearKioskData({ queue: false }).catch(() => undefined);
     setState((current) => {
       const known = current.status === 'kiosk' ? current.device : device;
       return known === null ? { status: 'worker' } : { status: 'revoked', device: known };

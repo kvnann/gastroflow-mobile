@@ -22,7 +22,7 @@ const credentialsSchema = loginRequestSchema.pick({ email: true, password: true 
 const totpSchema = z.object({ totpCode: totpCodeSchema });
 
 export default function LoginScreen() {
-  const { t } = useTranslation(['auth', 'common']);
+  const { t } = useTranslation(['auth', 'common', 'app']);
   const { state, signIn, dismissExpiredNotice } = useSession();
   const passwordRef = useRef<TextInputInstance>(null);
   const router = useRouter();
@@ -174,6 +174,15 @@ export default function LoginScreen() {
           router.push('/register');
         }}
         testID="login-register"
+      />
+      <Button
+        label={t('app:kiosk.pairLink')}
+        variant="link"
+        onPress={() => {
+          dismissExpiredNotice();
+          router.push('/kiosk-pair');
+        }}
+        testID="login-kiosk"
       />
     </Screen>
   );

@@ -43,6 +43,8 @@ const config: ExpoConfig = {
     // Declares the languages to the OS so system UI is localised and per-app language selection works.
     ['expo-localization', { supportedLocales: { ios: ['de', 'en'], android: ['de', 'en'] } }],
     'expo-secure-store',
+    // The offline queue of the time clock; the plugin is what native builds need to link it.
+    'expo-sqlite',
     // The Android small icon must be monochrome; the notification colour is the brand colour.
     [
       'expo-notifications',

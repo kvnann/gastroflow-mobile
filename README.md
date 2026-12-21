@@ -1,7 +1,7 @@
 # gastroflow-mobile
 
 Expo (SDK 58) app for iOS and Android. It is the worker app of Gastroflow, a multi-tenant
-SaaS for restaurants in Germany, and will also host a kiosk mode.
+SaaS for restaurants in Germany. The same app turns a store tablet into a time clock (kiosk mode).
 
 ## Prerequisites
 
@@ -102,6 +102,41 @@ request for `lena@example.com` in the seed.
   withdraw for requested ones, a request-vacation sheet with a preview of the counted days and
   public holidays, and a report-sick sheet. Managers approve on the web.
 - Push notifications for availability requests, absences and plan runs open the matching screen.
+
+## Kiosk mode (store tablet)
+
+A tablet is paired once; a stored device token means the app starts as the time clock and shows
+nothing else until the tablet is unpaired or its token is revoked.
+
+- **Pairing.** A manager creates a tablet on the web (Time tracking > Tablets) and gets a
+  six-digit code, valid for 10 minutes. On the tablet open the login screen, tap "Als Stempeluhr
+  einrichten" and enter the code. A worker session on that device is signed out first. The
+  device token lives in the keychain only (`kiosk-device-token`, `kiosk-device-context`) and is
+  deleted on unpairing, on revocation and on a fresh install.
+- **Clocking.** Workers enter their clock code, then their PIN. Online, the server answers with
+  the worker's state and today's shifts and the tablet shows only the allowed actions (start,
+  pause, resume, end). After 10 seconds without a touch, or 3 seconds after a confirmation, the
+  keypad is back and the PIN and ticket are gone from memory.
+- **Offline.** When the server cannot be reached the tablet uses its cached roster (clock code,
+  first name, state; refreshed every 15 minutes). Events wait in the SQLite table `kiosk_queue`
+  and are sent with growing pauses (5 s, 15 s, 60 s, then every 5 minutes), on every new event and
+  when the app returns to the foreground. Ids are made on the tablet, so a resend after a lost
+  response is answered as a duplicate. An event made offline keeps the worker's PIN in its queue row until the server has
+  answered; nothing else on the tablet stores a PIN, and no PIN hash is ever sent to it. A banner shows the number of events
+  not yet sent, and a second one appears when the tablet's clock is more than 2 minutes off.
+- **Leaving kiosk mode.** Press the store name for 3 seconds, enter the clock code and PIN of a
+  manager with edit access to time tracking. The tablet refuses while events are still unsent.
+- **Pin the app.** Without pinning, a worker can leave the app. iOS: Settings > Accessibility >
+  Guided Access, turn it on, open Gastroflow and triple-click the side button. Android: Settings >
+  Security > App pinning (name varies), open Gastroflow, then Overview > Pin. The app keeps the
+  screen awake and blocks the Android back button.
+- A development build is needed (`expo-sqlite`, `expo-keep-awake` and `expo-crypto` are native
+  modules): `pnpm ios` / `pnpm android` or an EAS development build.
+
+Workers see their own clocked time in **My hours** (home card "Diesen Monat", then a month switcher
+with the last 12 months, per day the times, pauses, flags, corrections and the month totals).
+`kiosk-pair-and-clock.yaml` and `my-hours.yaml` cover both; they are written but not run (see their
+headers for the pairing code and clock codes they need).
 
 ## Checks
 

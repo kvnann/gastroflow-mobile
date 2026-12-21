@@ -130,6 +130,27 @@ describe('availability and absence pushes', () => {
   });
 });
 
+describe('time correction notifications', () => {
+  const payload = {
+    correctionId: '0196a000-0000-7000-8000-000000000009',
+    memberName: 'Lena Fischer',
+    workDate: '2027-01-12',
+    postLock: false,
+    reason: 'Tablet war aus',
+    storeId: S,
+    storeName: 'Stammhaus',
+  };
+
+  it('opens the inbox for the push and for the inbox row', () => {
+    expect(
+      routeForNotification({ ...base, type: 'time_correction.created', shiftId: null }),
+    ).toEqual({ pathname: '/notifications' });
+    expect(inboxRoute({ type: 'time_correction.created', payload }, B)).toEqual({
+      pathname: '/notifications',
+    });
+  });
+});
+
 describe('inboxRoute', () => {
   const slot = {
     storeId: S,

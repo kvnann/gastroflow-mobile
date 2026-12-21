@@ -1,11 +1,8 @@
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { withFreshInstallWipe } from './fresh-install-wipe';
-import { LAST_CONTEXT_KEY } from '@/features/context/resolve-context';
-import { PENDING_INVITE_KEY } from '@/features/invitations/pending-invitation';
-import { PENDING_LINK_KEY } from '@/features/links/pending-link';
-import { PUSH_RELEASE_KEY, PUSH_TOKEN_KEY } from '@/features/push/push-registration';
-import { REFRESH_TOKEN_KEY, type KeyValueStorage } from './secure-token-store';
+import type { KeyValueStorage } from './secure-token-store';
+import { wipedKeys } from './wiped-keys';
 
 const options: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
@@ -29,12 +26,5 @@ export const secureStorage: KeyValueStorage = withFreshInstallWipe(
       installMarker.create();
     },
   },
-  [
-    REFRESH_TOKEN_KEY,
-    LAST_CONTEXT_KEY,
-    PENDING_INVITE_KEY,
-    PUSH_TOKEN_KEY,
-    PUSH_RELEASE_KEY,
-    PENDING_LINK_KEY,
-  ],
+  wipedKeys,
 );

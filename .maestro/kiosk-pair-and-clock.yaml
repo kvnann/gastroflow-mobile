@@ -1,0 +1,71 @@
+# Run on an Android emulator (airplane mode is Android only):
+#   maestro test -e PAIRING_CODE=<six digits from the web> -e LENA_CODE=<clock code> -e TOM_CODE=<clock code> .maestro/kiosk-pair-and-clock.yaml
+# PAIRING_CODE: a manager creates it on the web (Time tracking > Tablets) just before the run; it is valid
+# for 10 minutes and works once. The clock codes are the members' codes (three digits, from the worker list);
+# the demo PINs are the seed's fictional ones (Lena 2580, Tom 4826).
+# Pairs the tablet, clocks Lena in and out, then clocks Tom in while offline and checks the queue drains.
+appId: dev.gastroflow.local
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: login-kiosk
+- tapOn:
+    id: kiosk-pair-code
+- inputText: ${PAIRING_CODE}
+- hideKeyboard
+- tapOn:
+    id: kiosk-pair-submit
+- assertVisible:
+    id: kiosk-store
+- assertVisible:
+    id: kiosk-code
+# Lena starts work; the confirmation stays a few seconds, then the keypad is back.
+- runFlow:
+    file: subflows/kiosk-enter.yaml
+    env:
+      CODE: ${LENA_CODE}
+      PIN: '2580'
+- tapOn:
+    id: kiosk-action-start
+- assertVisible:
+    id: kiosk-confirmation
+- extendedWaitUntil:
+    visible:
+      id: kiosk-code
+    timeout: 8000
+# Lena ends work.
+- runFlow:
+    file: subflows/kiosk-enter.yaml
+    env:
+      CODE: ${LENA_CODE}
+      PIN: '2580'
+- tapOn:
+    id: kiosk-action-end
+- assertVisible:
+    id: kiosk-confirmation
+- extendedWaitUntil:
+    visible:
+      id: kiosk-code
+    timeout: 8000
+# Flight mode on, Tom clocks in from the cached roster, flight mode off, the queue empties.
+- toggleAirplaneMode
+- runFlow:
+    file: subflows/kiosk-enter.yaml
+    env:
+      CODE: ${TOM_CODE}
+      PIN: '4826'
+- tapOn:
+    id: kiosk-action-start
+- assertVisible:
+    id: kiosk-confirmation
+- extendedWaitUntil:
+    visible:
+      id: kiosk-offline
+    timeout: 8000
+- toggleAirplaneMode
+- extendedWaitUntil:
+    notVisible:
+      id: kiosk-offline
+    timeout: 60000

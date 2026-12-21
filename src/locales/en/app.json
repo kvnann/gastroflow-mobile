@@ -17,7 +17,8 @@
     "openShifts": "Open shifts ({{count}})",
     "claims": "Shift requests ({{count}})",
     "availabilityDue": "Availability due {{deadline}}",
-    "vacationLeft": "Vacation: {{days}} left"
+    "vacationLeft": "Vacation: {{days}} left",
+    "thisMonth": "This month {{hours}}"
   },
   "day": {
     "tomorrow": "Tomorrow",
@@ -135,5 +136,39 @@
       "START_IN_PAST": "You can only report sick from today on.",
       "RANGE": "The end date must not be before the start date."
     }
+  },
+  "kiosk": {
+    "pairLink": "Set up as time clock",
+    "pairing": {
+      "code": "Pairing code",
+      "back": "Back to sign in",
+      "otherStore_one": "{{count}} unsent clock entry belongs to another store and is discarded.",
+      "otherStore_other": "{{count}} unsent clock entries belong to another store and are discarded.",
+      "otherStoreConfirm": "Discard and pair"
+    },
+    "revoked": {
+      "title": "Tablet blocked",
+      "pending_one": "{{count}} clock entry is still waiting to be sent and goes out once the tablet is paired again.",
+      "pending_other": "{{count}} clock entries are still waiting to be sent and go out once the tablet is paired again.",
+      "repair": "Pair again",
+      "exit": "Leave kiosk mode",
+      "exitConfirm": "Discard and leave"
+    },
+    "exit": {
+      "submit": "Leave kiosk mode",
+      "cancel": "Cancel",
+      "discard_one": "{{count}} clock entry has not been sent and is lost if the tablet is released now.",
+      "discard_other": "{{count}} clock entries have not been sent and are lost if the tablet is released now.",
+      "discardConfirm": "Discard and leave"
+    },
+    "unknownClockCode": "Clock code not known",
+    "ticketExpired": "The approval has expired. Please enter code and PIN again.",
+    "notSaved": "The clock entry could not be saved. Please try again.",
+    "clockOff": "This tablet's clock is {{minutes}} minutes off the server time. Please check date and time."
+  },
+  "myHours": {
+    "approvedUnplanned": "Unplanned, approved",
+    "pendingUnplanned": "Unplanned, to be reviewed",
+    "locked": "Month closed"
   }
 }

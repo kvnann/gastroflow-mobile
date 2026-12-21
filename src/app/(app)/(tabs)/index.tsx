@@ -1,4 +1,4 @@
-import { addDays } from '@kvnann/gastroflow-domain';
+import { addDays, monthOf } from '@kvnann/gastroflow-domain';
 import { useQuery } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused, useRouter } from 'expo-router';
@@ -22,6 +22,7 @@ import { VacationHubCard } from '@/features/absences/vacation-hub-card';
 import { AvailabilityHubCard } from '@/features/availability/availability-hub-card';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { PushPromptCard } from '@/features/push/push-prompt-card';
+import { MyHoursHubCard } from '@/features/time-tracking/my-hours-hub-card';
 import { myShiftsQuery } from '@/features/shifts/shift-queries';
 import { OwnShiftList } from '@/features/shifts/own-shift-list';
 import { useStoreToday } from '@/features/shifts/use-store-today';
@@ -147,7 +148,10 @@ export default function HomeScreen() {
           <>
             <AvailabilityHubCard businessId={businessId} />
             {today !== undefined ? (
-              <VacationHubCard businessId={businessId} year={Number(today.slice(0, 4))} />
+              <>
+                <VacationHubCard businessId={businessId} year={Number(today.slice(0, 4))} />
+                <MyHoursHubCard businessId={businessId} month={monthOf(today)} />
+              </>
             ) : null}
           </>
         ) : null}

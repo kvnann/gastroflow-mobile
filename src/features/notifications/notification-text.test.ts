@@ -30,6 +30,40 @@ function shiftChanged(
   return { type: 'shift.changed', payload: { ...slot, shiftId: X, previous } };
 }
 
+describe('notificationText for time corrections', () => {
+  const payload = {
+    correctionId: '0196a000-0000-7000-8000-000000000009',
+    memberName: 'Lena Fischer',
+    workDate: '2027-01-12',
+    postLock: false,
+    reason: 'Tablet war aus',
+    storeId: S,
+    storeName: 'Stammhaus',
+  };
+
+  it('names the member, the day and the reason', () => {
+    const { title, body } = notificationText(
+      t,
+      { type: 'time_correction.created', payload },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(title).toBe('Zeitkorrektur in Stammhaus');
+    expect(body).toContain('Lena Fischer');
+    expect(body).toContain('Tablet war aus');
+  });
+
+  it('uses the post-lock text after a month close', () => {
+    const { body } = notificationText(
+      t,
+      { type: 'time_correction.created', payload: { ...payload, postLock: true } },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('Monatsabschluss');
+  });
+});
+
 describe('notificationText', () => {
   it('shows old and new time of a changed shift', () => {
     const { title, body } = notificationText(

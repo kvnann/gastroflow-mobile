@@ -17,7 +17,8 @@
     "openShifts": "Offene Schichten ({{count}})",
     "claims": "Schichtanfragen ({{count}})",
     "availabilityDue": "Verfügbarkeit bis {{deadline}}",
-    "vacationLeft": "Urlaub: noch {{days}}"
+    "vacationLeft": "Urlaub: noch {{days}}",
+    "thisMonth": "Diesen Monat {{hours}}"
   },
   "day": {
     "tomorrow": "Morgen",
@@ -135,5 +136,39 @@
       "START_IN_PAST": "Du kannst dich nur ab heute krank melden.",
       "RANGE": "Das Enddatum darf nicht vor dem Startdatum liegen."
     }
+  },
+  "kiosk": {
+    "pairLink": "Als Stempeluhr einrichten",
+    "pairing": {
+      "code": "Kopplungscode",
+      "back": "Zurück zur Anmeldung",
+      "otherStore_one": "{{count}} nicht übertragene Stempelung gehört zu einem anderen Standort und wird verworfen.",
+      "otherStore_other": "{{count}} nicht übertragene Stempelungen gehören zu einem anderen Standort und werden verworfen.",
+      "otherStoreConfirm": "Verwerfen und koppeln"
+    },
+    "revoked": {
+      "title": "Tablet gesperrt",
+      "pending_one": "{{count}} Stempelung wartet noch auf die Übertragung und wird gesendet, sobald das Tablet neu gekoppelt ist.",
+      "pending_other": "{{count}} Stempelungen warten noch auf die Übertragung und werden gesendet, sobald das Tablet neu gekoppelt ist.",
+      "repair": "Neu koppeln",
+      "exit": "Kiosk beenden",
+      "exitConfirm": "Verwerfen und beenden"
+    },
+    "exit": {
+      "submit": "Kiosk beenden",
+      "cancel": "Abbrechen",
+      "discard_one": "{{count}} Stempelung ist noch nicht übertragen und geht verloren, wenn das Tablet jetzt beendet wird.",
+      "discard_other": "{{count}} Stempelungen sind noch nicht übertragen und gehen verloren, wenn das Tablet jetzt beendet wird.",
+      "discardConfirm": "Verwerfen und beenden"
+    },
+    "unknownClockCode": "Stempelcode unbekannt",
+    "ticketExpired": "Die Freigabe ist abgelaufen. Bitte geben Sie Code und PIN erneut ein.",
+    "notSaved": "Die Stempelung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "clockOff": "Die Uhr dieses Tablets weicht um {{minutes}} Minuten von der Serverzeit ab. Bitte Datum und Uhrzeit prüfen."
+  },
+  "myHours": {
+    "approvedUnplanned": "Ungeplant, genehmigt",
+    "pendingUnplanned": "Ungeplant, zu prüfen",
+    "locked": "Monat abgeschlossen"
   }
 }
